@@ -2,7 +2,9 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
+
 const connectDB = require('./src/config/database');
+const authRoutes = require('./src/routes/authRoutes');
 
 const app = express();
 
@@ -17,6 +19,8 @@ app.get('/api', (req, res) => {
         message: 'API Porto Steak funcionando correctamente'
     });
 });
+
+app.use('/api/auth', authRoutes);
 
 const PORT = process.env.PORT || 3000;
 
