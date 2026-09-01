@@ -1,7 +1,12 @@
+require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
+const connectDB = require('./src/config/database');
 
 const app = express();
+
+connectDB();
 
 app.use(cors());
 app.use(express.json());
@@ -13,8 +18,10 @@ app.get('/api', (req, res) => {
     });
 });
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-    console.log(`Servidor Porto Steak ejecutándose en http://localhost:${PORT}`);
+    console.log(
+        `Servidor Porto Steak ejecutándose en http://localhost:${PORT}`
+    );
 });
