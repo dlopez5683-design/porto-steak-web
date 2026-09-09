@@ -29,7 +29,6 @@ const createMovement = async (req, res) => {
     }
 
     const MANUAL_MOVEMENT_TYPES = [
-      "SALE",
       "WASTE",
       "ADJUSTMENT_IN",
       "ADJUSTMENT_OUT",

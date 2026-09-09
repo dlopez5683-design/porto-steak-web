@@ -9,6 +9,7 @@ const Product =
 
 const IN_TYPES = [
     'PURCHASE',
+    'SALE_REVERSAL',
     'ADJUSTMENT_IN',
     'RETURN'
 ];

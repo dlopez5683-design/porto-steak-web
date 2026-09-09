@@ -68,3 +68,39 @@ El sistema impedirá cancelar una compra cuando el inventario disponible no perm
 
 RF-COM-10
 Solo OWNER y ADMIN podrán administrar compras y proveedores.
+
+RF-VEN-01
+El sistema permitirá registrar ventas.
+
+RF-VEN-02
+Una venta deberá contener al menos un producto.
+
+RF-VEN-03
+El sistema permitirá registrar información opcional del cliente.
+
+RF-VEN-04
+El sistema calculará automáticamente el subtotal y total.
+
+RF-VEN-05
+Una venta confirmada generará movimientos SALE.
+
+RF-VEN-06
+El sistema impedirá vender cantidades superiores al inventario disponible.
+
+RF-VEN-07
+El sistema permitirá anular ventas.
+
+RF-VEN-08
+Una anulación generará movimientos SALE_REVERSAL.
+
+RF-VEN-09
+El sistema mantendrá trazabilidad entre venta y movimientos de inventario.
+
+RF-VEN-10
+OWNER, ADMIN y EMPLOYEE podrán registrar ventas.
+
+RF-VEN-11
+Solo OWNER y ADMIN podrán anular ventas.
+
+RF-VEN-12
+El sistema permitirá consultar ventas por fecha, estado y usuario.
