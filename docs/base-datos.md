@@ -65,3 +65,54 @@ User
    │ N
    ▼
 InventoryMovement
+
+
+## Supplier
+
+Representa los proveedores de Porto Steak.
+
+Campos principales:
+
+- name
+- businessName
+- identificationType
+- identification
+- contactName
+- phone
+- email
+- address
+- notes
+- active
+
+
+## Purchase
+
+Representa las compras realizadas a proveedores.
+
+Campos principales:
+
+- purchaseNumber
+- supplier
+- invoiceNumber
+- purchaseDate
+- items
+- subtotal
+- taxes
+- additionalCosts
+- discount
+- total
+- paymentMethod
+- paymentStatus
+- status
+- createdBy
+
+
+## Relación
+
+Supplier 1 ─────── N Purchase
+
+Purchase 1 ─────── N PurchaseItem
+
+Product 1 ─────── N PurchaseItem
+
+Purchase 1 ─────── N InventoryMovement
