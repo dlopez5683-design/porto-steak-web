@@ -37,3 +37,34 @@ El sistema permitirá consultar productos con stock bajo.
 
 RF-INV-08
 Los movimientos deberán respetar la unidad definida para el producto.
+
+
+RF-COM-01
+El sistema permitirá registrar proveedores.
+
+RF-COM-02
+El sistema permitirá registrar compras asociadas a proveedores.
+
+RF-COM-03
+Una compra deberá contener uno o más productos.
+
+RF-COM-04
+El sistema calculará automáticamente subtotales y total de compra.
+
+RF-COM-05
+Una compra confirmada generará automáticamente movimientos de inventario PURCHASE.
+
+RF-COM-06
+El sistema evitará duplicar un número de factura para el mismo proveedor.
+
+RF-COM-07
+El sistema permitirá cancelar compras.
+
+RF-COM-08
+La cancelación generará movimientos PURCHASE_REVERSAL.
+
+RF-COM-09
+El sistema impedirá cancelar una compra cuando el inventario disponible no permita revertirla.
+
+RF-COM-10
+Solo OWNER y ADMIN podrán administrar compras y proveedores.
