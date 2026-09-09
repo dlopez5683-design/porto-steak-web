@@ -15,6 +15,7 @@ const inventoryMovementSchema = new mongoose.Schema(
         "PURCHASE",
         "PURCHASE_REVERSAL",
         "SALE",
+        "SALE_REVERSAL",
         "WASTE",
         "ADJUSTMENT_IN",
         "ADJUSTMENT_OUT",
