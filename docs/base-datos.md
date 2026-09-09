@@ -116,3 +116,34 @@ Purchase 1 ─────── N PurchaseItem
 Product 1 ─────── N PurchaseItem
 
 Purchase 1 ─────── N InventoryMovement
+
+## Sale
+
+Representa las ventas realizadas por Porto Steak.
+
+Campos principales:
+
+- saleNumber
+- customer
+- saleDate
+- items
+- subtotal
+- taxes
+- discount
+- total
+- paymentMethod
+- paymentStatus
+- notes
+- status
+- createdBy
+- cancelledAt
+- cancelledBy
+- cancellationReason
+
+### Relación
+
+Product 1 ───── N SaleItem
+
+User 1 ───── N Sale
+
+Sale 1 ───── N InventoryMovement
