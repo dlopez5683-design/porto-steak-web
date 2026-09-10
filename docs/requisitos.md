@@ -104,3 +104,33 @@ Solo OWNER y ADMIN podrán anular ventas.
 
 RF-VEN-12
 El sistema permitirá consultar ventas por fecha, estado y usuario.
+
+RF-PROM-01
+El sistema permitirá crear promociones.
+
+RF-PROM-02
+Las promociones podrán ser porcentuales, de precio fijo o combos.
+
+RF-PROM-03
+Toda promoción tendrá fecha inicial y fecha final.
+
+RF-PROM-04
+El sistema calculará automáticamente el precio promocional porcentual.
+
+RF-PROM-05
+El sistema permitirá crear combos con múltiples productos.
+
+RF-PROM-06
+El sistema mostrará públicamente únicamente promociones vigentes, activas y visibles.
+
+RF-PROM-07
+El sistema identificará promociones programadas, activas, vencidas y deshabilitadas.
+
+RF-PROM-08
+El sistema permitirá desactivar promociones sin eliminarlas físicamente.
+
+RF-PROM-09
+El portal público podrá consultar la disponibilidad de los productos promocionados.
+
+RF-PROM-10
+Solo OWNER y ADMIN podrán administrar promociones.

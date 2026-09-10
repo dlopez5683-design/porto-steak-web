@@ -147,3 +147,42 @@ Product 1 ───── N SaleItem
 User 1 ───── N Sale
 
 Sale 1 ───── N InventoryMovement
+
+
+## Promotion
+
+Representa las promociones comerciales de Porto Steak.
+
+Tipos:
+
+- PERCENTAGE
+- FIXED_PRICE
+- COMBO
+
+Campos principales:
+
+- code
+- title
+- description
+- type
+- product
+- basePrice
+- discountPercentage
+- promotionalPrice
+- items
+- startDate
+- endDate
+- imageUrl
+- publicVisible
+- active
+- createdBy
+
+Relaciones:
+
+Product 1 ───── N Promotion
+
+Promotion COMBO
+    │
+    └──── N Product
+
+User 1 ───── N Promotion
