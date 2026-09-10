@@ -134,3 +134,39 @@ El portal público podrá consultar la disponibilidad de los productos promocion
 
 RF-PROM-10
 Solo OWNER y ADMIN podrán administrar promociones.
+
+RF-DASH-01
+El sistema permitirá a OWNER y ADMIN consultar un dashboard gerencial.
+
+RF-DASH-02
+El dashboard mostrará las ventas del día.
+
+RF-DASH-03
+El dashboard mostrará las ventas acumuladas del mes.
+
+RF-DASH-04
+El dashboard mostrará las compras del día y del mes.
+
+RF-DASH-05
+El dashboard mostrará el ticket promedio de ventas.
+
+RF-DASH-06
+El dashboard identificará productos con stock bajo y sin stock.
+
+RF-DASH-07
+El dashboard mostrará los productos con mayores ventas del mes.
+
+RF-DASH-08
+El dashboard mostrará la evolución de ventas de los últimos siete días.
+
+RF-DASH-09
+El dashboard mostrará las promociones actualmente activas.
+
+RF-DASH-10
+El dashboard mostrará las últimas ventas y compras registradas.
+
+RF-DASH-11
+Las ventas y compras canceladas no deberán formar parte de los indicadores financieros.
+
+RF-DASH-12
+La diferencia entre ventas y compras será presentada como indicador referencial y no como utilidad neta.
