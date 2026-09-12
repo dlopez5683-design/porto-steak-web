@@ -1,0 +1,53 @@
+<section class="catalog-hero">
+  <div class="container">
+    <span> PORTO STEAK </span>
+
+    <h1>Nuestros productos</h1>
+
+    <p>Cortes seleccionados, calidad premium y frescura en cada presentación.</p>
+  </div>
+</section>
+
+<section class="catalog-section">
+  <div class="container">
+    @if (loading) {
+      <div class="catalog-state">Cargando catálogo...</div>
+    } @else if (error) {
+      <div class="catalog-state">No fue posible cargar el catálogo.</div>
+    } @else {
+      <div class="catalog-grid">
+        @for (product of products; track product._id) {
+          <article class="catalog-card">
+            <img [src]="image(product)" [alt]="product.name" />
+
+            <div class="catalog-body">
+              @if (product.category) {
+                <span class="catalog-category">
+                  {{ product.category.name }}
+                </span>
+              }
+
+              <h2>
+                {{ product.name }}
+              </h2>
+
+              <p>
+                {{ product.description }}
+              </p>
+
+              <div class="catalog-price">
+                {{ product.salePrice | currency: 'USD' }}
+
+                <small> / {{ product.unit }} </small>
+              </div>
+
+              <a [href]="whatsapp(product)" target="_blank" rel="noopener" class="catalog-whatsapp">
+                Consultar por WhatsApp
+              </a>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>

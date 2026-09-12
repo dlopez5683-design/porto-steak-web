@@ -1,0 +1,833 @@
+.page-header {
+
+    display:
+        flex;
+
+    justify-content:
+        space-between;
+
+    align-items:
+        end;
+
+    gap:
+        30px;
+
+    margin-bottom:
+        28px;
+}
+
+
+.page-header span {
+
+    color:
+        var(--porto-wine);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .67rem;
+
+    font-weight:
+        800;
+
+    letter-spacing:
+        2px;
+}
+
+
+.page-header h1 {
+
+    margin:
+        4px 0;
+
+    font-size:
+        2.6rem;
+
+    color:
+        var(--porto-charcoal);
+}
+
+
+.page-header p {
+
+    margin:
+        0;
+
+    color:
+        #777;
+}
+
+
+.primary-action {
+
+    padding:
+        12px 18px;
+
+    border:
+        none;
+
+    border-radius:
+        8px;
+
+    background:
+        var(--porto-wine);
+
+    color:
+        white;
+
+    font-family:
+        var(--font-title);
+
+    font-weight:
+        700;
+}
+
+
+.toolbar {
+
+    margin-bottom:
+        20px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    gap:
+        20px;
+}
+
+
+.search-box {
+
+    flex:
+        1;
+
+    max-width:
+        480px;
+}
+
+
+.search-box input {
+
+    width:
+        100%;
+
+    height:
+        44px;
+
+    padding:
+        0 14px;
+
+    border:
+        1px solid #DDD5CE;
+
+    border-radius:
+        8px;
+
+    background:
+        white;
+
+    outline:
+        none;
+}
+
+
+.search-box input:focus {
+
+    border-color:
+        var(--porto-wine);
+}
+
+
+.product-count {
+
+    color:
+        #777;
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .75rem;
+}
+
+
+.table-card {
+
+    overflow:
+        hidden;
+
+    background:
+        white;
+
+    border-radius:
+        12px;
+
+    box-shadow:
+        0 8px 30px
+        rgba(
+            43,
+            43,
+            43,
+            .06
+        );
+}
+
+
+.table-responsive {
+
+    overflow-x:
+        auto;
+}
+
+
+table {
+
+    width:
+        100%;
+
+    border-collapse:
+        collapse;
+}
+
+
+th {
+
+    padding:
+        14px 16px;
+
+    text-align:
+        left;
+
+    background:
+        #F7F3EF;
+
+    color:
+        #777;
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .68rem;
+
+    letter-spacing:
+        .5px;
+}
+
+
+td {
+
+    padding:
+        15px 16px;
+
+    border-top:
+        1px solid #EEEAE6;
+
+    vertical-align:
+        middle;
+
+    font-size:
+        .88rem;
+}
+
+
+.product-cell {
+
+    min-width:
+        200px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        12px;
+}
+
+
+.product-cell img {
+
+    width:
+        48px;
+
+    height:
+        48px;
+
+    object-fit:
+        cover;
+
+    border-radius:
+        7px;
+
+    background:
+        #eee;
+}
+
+
+.product-cell > div {
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+}
+
+
+.product-cell strong {
+
+    font-family:
+        var(--font-title);
+}
+
+
+.product-cell span {
+
+    color:
+        #999;
+
+    font-size:
+        .7rem;
+}
+
+
+.price {
+
+    color:
+        var(--porto-burgundy);
+}
+
+
+.badge,
+.status {
+
+    display:
+        inline-block;
+
+    padding:
+        5px 9px;
+
+    border-radius:
+        30px;
+
+    background:
+        #EEE;
+
+    color:
+        #777;
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .65rem;
+
+    font-weight:
+        700;
+}
+
+
+.badge.visible,
+.status.active {
+
+    background:
+        rgba(
+            124,
+            138,
+            109,
+            .16
+        );
+
+    color:
+        #647154;
+}
+
+
+.actions {
+
+    display:
+        flex;
+
+    gap:
+        7px;
+}
+
+
+.actions button {
+
+    padding:
+        7px 10px;
+
+    border:
+        none;
+
+    border-radius:
+        5px;
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .68rem;
+
+    font-weight:
+        700;
+}
+
+
+.edit {
+
+    background:
+        #EEE9E3;
+
+    color:
+        var(--porto-charcoal);
+}
+
+
+.deactivate {
+
+    background:
+        rgba(
+            122,
+            31,
+            31,
+            .08
+        );
+
+    color:
+        var(--porto-wine);
+}
+
+
+.message {
+
+    margin-bottom:
+        20px;
+
+    padding:
+        12px 15px;
+
+    border-radius:
+        7px;
+}
+
+
+.message.success {
+
+    background:
+        rgba(
+            124,
+            138,
+            109,
+            .13
+        );
+
+    color:
+        #586548;
+}
+
+
+.message.error {
+
+    background:
+        rgba(
+            122,
+            31,
+            31,
+            .09
+        );
+
+    color:
+        var(--porto-wine);
+}
+
+
+.page-state {
+
+    padding:
+        80px;
+
+    text-align:
+        center;
+
+    color:
+        #777;
+}
+
+
+/* Modal */
+
+.modal-backdrop {
+
+    position:
+        fixed;
+
+    inset:
+        0;
+
+    z-index:
+        2000;
+
+    padding:
+        30px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    background:
+        rgba(
+            20,
+            20,
+            20,
+            .62
+        );
+
+    overflow-y:
+        auto;
+}
+
+
+.product-modal {
+
+    width:
+        min(
+            760px,
+            100%
+        );
+
+    max-height:
+        calc(
+            100vh - 60px
+        );
+
+    overflow-y:
+        auto;
+
+    background:
+        white;
+
+    border-radius:
+        14px;
+
+    box-shadow:
+        0 25px 70px
+        rgba(
+            0,
+            0,
+            0,
+            .25
+        );
+}
+
+
+.modal-header {
+
+    padding:
+        24px 28px;
+
+    display:
+        flex;
+
+    align-items:
+        start;
+
+    justify-content:
+        space-between;
+
+    border-bottom:
+        1px solid #eee;
+}
+
+
+.modal-header span {
+
+    color:
+        var(--porto-wine);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .65rem;
+
+    font-weight:
+        700;
+
+    letter-spacing:
+        1.5px;
+}
+
+
+.modal-header h2 {
+
+    margin:
+        4px 0 0;
+}
+
+
+.close-button {
+
+    border:
+        none;
+
+    background:
+        transparent;
+
+    font-size:
+        1.8rem;
+
+    cursor:
+        pointer;
+}
+
+
+.product-modal form {
+
+    padding:
+        28px;
+}
+
+
+.form-grid {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(
+            2,
+            1fr
+        );
+
+    gap:
+        20px;
+}
+
+
+.form-group {
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+}
+
+
+.form-group.wide {
+
+    grid-column:
+        auto;
+}
+
+
+.form-group.full {
+
+    grid-column:
+        1 / -1;
+}
+
+
+.form-group label {
+
+    margin-bottom:
+        6px;
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .75rem;
+
+    font-weight:
+        700;
+}
+
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+
+    width:
+        100%;
+
+    padding:
+        11px 12px;
+
+    border:
+        1px solid #D9D2CC;
+
+    border-radius:
+        7px;
+
+    background:
+        white;
+
+    outline:
+        none;
+}
+
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+
+    border-color:
+        var(--porto-wine);
+}
+
+
+.checkbox-group label {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        10px;
+}
+
+
+.checkbox-group input {
+
+    width:
+        auto;
+}
+
+
+.modal-footer {
+
+    margin-top:
+        28px;
+
+    padding-top:
+        20px;
+
+    border-top:
+        1px solid #eee;
+
+    display:
+        flex;
+
+    justify-content:
+        flex-end;
+
+    gap:
+        10px;
+}
+
+
+.secondary-button,
+.save-button {
+
+    padding:
+        11px 17px;
+
+    border:
+        none;
+
+    border-radius:
+        7px;
+
+    font-family:
+        var(--font-title);
+
+    font-weight:
+        700;
+}
+
+
+.secondary-button {
+
+    background:
+        #EEE9E3;
+
+    color:
+        var(--porto-charcoal);
+}
+
+
+.save-button {
+
+    background:
+        var(--porto-wine);
+
+    color:
+        white;
+}
+
+
+.save-button:disabled {
+
+    opacity:
+        .6;
+}
+
+
+@media (
+    max-width: 700px
+) {
+
+    .page-header,
+    .toolbar {
+
+        align-items:
+            stretch;
+
+        flex-direction:
+            column;
+    }
+
+
+    .form-grid {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .form-group.full {
+
+        grid-column:
+            auto;
+    }
+
+
+    .modal-backdrop {
+
+        padding:
+            10px;
+    }
+}
+
+.activate {
+
+    background:
+        rgba(
+            124,
+            138,
+            109,
+            .16
+        );
+
+    color:
+        #5D6B50;
+}

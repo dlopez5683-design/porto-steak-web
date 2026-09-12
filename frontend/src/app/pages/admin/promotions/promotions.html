@@ -1,0 +1,974 @@
+<header class="page-header">
+
+    <div>
+
+        <span>
+            MARKETING
+        </span>
+
+        <h1>
+            Promociones
+        </h1>
+
+        <p>
+            Crea, programa y administra
+            las promociones publicadas
+            por Porto Steak.
+        </p>
+
+    </div>
+
+
+    <button
+        type="button"
+        class="primary-action"
+        (click)="openCreate()">
+
+        + Nueva promoción
+
+    </button>
+
+</header>
+
+
+@if (successMessage()) {
+
+    <div class="message success">
+
+        {{ successMessage() }}
+
+    </div>
+
+}
+
+
+@if (errorMessage()) {
+
+    <div class="message error">
+
+        {{ errorMessage() }}
+
+    </div>
+
+}
+
+
+<section class="toolbar">
+
+    <input
+        type="search"
+        placeholder="Buscar promoción..."
+        [value]="search()"
+        (input)="updateSearch($event)"
+    />
+
+
+    <select
+        [value]="typeFilter()"
+        (change)="updateTypeFilter($event)">
+
+        <option value="">
+            Todos los tipos
+        </option>
+
+        <option value="PERCENTAGE">
+            Descuento
+        </option>
+
+        <option value="FIXED_PRICE">
+            Precio especial
+        </option>
+
+        <option value="COMBO">
+            Combo
+        </option>
+
+    </select>
+
+
+    <select
+        [value]="statusFilter()"
+        (change)="updateStatusFilter($event)">
+
+        <option value="">
+            Todos los estados
+        </option>
+
+        <option value="ACTIVE">
+            Vigentes
+        </option>
+
+        <option value="SCHEDULED">
+            Programadas
+        </option>
+
+        <option value="EXPIRED">
+            Vencidas
+        </option>
+
+        <option value="DISABLED">
+            Desactivadas
+        </option>
+
+    </select>
+
+</section>
+
+
+@if (loading()) {
+
+    <div class="page-state">
+
+        Cargando promociones...
+
+    </div>
+
+} @else if (
+    filteredPromotions().length === 0
+) {
+
+    <div class="page-state">
+
+        No existen promociones
+        con estos criterios.
+
+    </div>
+
+} @else {
+
+    <section class="table-card">
+
+        <div class="table-responsive">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Promoción
+                        </th>
+
+                        <th>
+                            Tipo
+                        </th>
+
+                        <th>
+                            Producto
+                        </th>
+
+                        <th>
+                            Precio
+                        </th>
+
+                        <th>
+                            Vigencia
+                        </th>
+
+                        <th>
+                            Web
+                        </th>
+
+                        <th>
+                            Estado
+                        </th>
+
+                        <th>
+                            Acciones
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @for (
+                        promotion
+                        of filteredPromotions();
+                        track promotion._id
+                    ) {
+
+                        <tr>
+
+                            <td>
+
+                                <div class="promotion-name">
+
+                                    <strong>
+
+                                        {{
+                                            promotion.title
+                                        }}
+
+                                    </strong>
+
+                                    <span>
+
+                                        {{
+                                            promotion.code
+                                        }}
+
+                                    </span>
+
+                                </div>
+
+                            </td>
+
+
+                            <td>
+
+                                {{
+                                    typeLabel(
+                                        promotion.type
+                                    )
+                                }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{
+                                    productName(
+                                        promotion
+                                    )
+                                }}
+
+                            </td>
+
+
+                            <td>
+
+                                <div class="price-cell">
+
+                                    <span>
+
+                                        {{
+                                            promotion.basePrice
+                                                | currency:
+                                                'USD'
+                                        }}
+
+                                    </span>
+
+                                    <strong>
+
+                                        {{
+                                            promotion
+                                                .promotionalPrice
+                                                | currency:
+                                                'USD'
+                                        }}
+
+                                    </strong>
+
+                                </div>
+
+                            </td>
+
+
+                            <td>
+
+                                {{
+                                    promotion.startDate
+                                        | date:
+                                        'dd/MM/yyyy'
+                                }}
+
+                                <br>
+
+                                <small>
+
+                                    hasta
+
+                                    {{
+                                        promotion.endDate
+                                            | date:
+                                            'dd/MM/yyyy'
+                                    }}
+
+                                </small>
+
+                            </td>
+
+
+                            <td>
+
+                                <span
+                                    class="visibility"
+                                    [class.visible]="
+                                        promotion.publicVisible
+                                    ">
+
+                                    {{
+                                        promotion.publicVisible
+                                            ? 'Visible'
+                                            : 'Oculta'
+                                    }}
+
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                <span
+                                    class="status"
+                                    [class.active]="
+                                        promotion.lifecycleStatus ===
+                                        'ACTIVE'
+                                    "
+                                    [class.scheduled]="
+                                        promotion.lifecycleStatus ===
+                                        'SCHEDULED'
+                                    "
+                                    [class.expired]="
+                                        promotion.lifecycleStatus ===
+                                        'EXPIRED'
+                                    "
+                                    [class.disabled]="
+                                        promotion.lifecycleStatus ===
+                                        'DISABLED'
+                                    ">
+
+                                    {{
+                                        statusLabel(
+                                            promotion.lifecycleStatus
+                                        )
+                                    }}
+
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                <div class="actions">
+
+                                    <button
+                                        type="button"
+                                        class="edit"
+                                        (click)="
+                                            openEdit(
+                                                promotion
+                                            )
+                                        ">
+
+                                        Editar
+
+                                    </button>
+
+
+                                    @if (
+                                        promotion.active
+                                    ) {
+
+                                        <button
+                                            type="button"
+                                            class="deactivate"
+                                            (click)="
+                                                deactivate(
+                                                    promotion
+                                                )
+                                            ">
+
+                                            Desactivar
+
+                                        </button>
+
+                                    } @else {
+
+                                        <button
+                                            type="button"
+                                            class="activate"
+                                            (click)="
+                                                activate(
+                                                    promotion
+                                                )
+                                            ">
+
+                                            Activar
+
+                                        </button>
+
+                                    }
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+}
+
+@if (formVisible()) {
+
+    <div class="modal-backdrop">
+
+        <section class="promotion-modal">
+
+            <header class="modal-header">
+
+                <div>
+
+                    <span>
+                        PROMOCIONES
+                    </span>
+
+                    <h2>
+
+                        {{
+                            editingPromotion()
+                                ? 'Editar promoción'
+                                : 'Nueva promoción'
+                        }}
+
+                    </h2>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    (click)="closeForm()">
+
+                    ×
+
+                </button>
+
+            </header>
+
+
+            <form
+                [formGroup]="promotionForm"
+                (ngSubmit)="save()">
+
+
+                <div class="general-grid">
+
+
+                    <div class="form-group wide">
+
+                        <label>
+                            Título *
+                        </label>
+
+                        <input
+                            type="text"
+                            formControlName="title"
+                            placeholder="15% de descuento en Ribeye"
+                        />
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Tipo *
+                        </label>
+
+                        <select
+                            formControlName="type">
+
+                            <option value="PERCENTAGE">
+                                Descuento porcentual
+                            </option>
+
+                            <option value="FIXED_PRICE">
+                                Precio especial
+                            </option>
+
+                            <option value="COMBO">
+                                Combo
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group full">
+
+                        <label>
+                            Descripción
+                        </label>
+
+                        <textarea
+                            rows="3"
+                            formControlName="description"
+                            placeholder="Descripción comercial de la promoción..."
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
+
+                @if (
+                    promotionForm.controls.type.value !==
+                    'COMBO'
+                ) {
+
+                    <section class="type-section">
+
+                        <div class="form-group">
+
+                            <label>
+                                Producto *
+                            </label>
+
+                            <select
+                                formControlName="product">
+
+                                <option value="">
+                                    Seleccionar producto
+                                </option>
+
+
+                                @for (
+                                    product
+                                    of products();
+                                    track product._id
+                                ) {
+
+                                    <option
+                                        [value]="
+                                            product._id
+                                        ">
+
+                                        {{
+                                            product.name
+                                        }}
+
+                                        ·
+
+                                        {{
+                                            product.salePrice
+                                                | currency:
+                                                'USD'
+                                        }}
+
+                                    </option>
+
+                                }
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="price-reference">
+
+                            <span>
+                                Precio normal
+                            </span>
+
+                            <strong>
+
+                                {{
+                                    selectedProductPrice()
+                                        | currency:
+                                        'USD'
+                                }}
+
+                            </strong>
+
+                        </div>
+
+                    </section>
+
+                }
+
+
+                @if (
+                    promotionForm.controls.type.value ===
+                    'PERCENTAGE'
+                ) {
+
+                    <section class="discount-section">
+
+                        <div class="form-group">
+
+                            <label>
+                                Porcentaje de descuento *
+                            </label>
+
+                            <input
+                                type="number"
+                                min="0.01"
+                                max="100"
+                                step="0.01"
+                                formControlName="discountPercentage"
+                            />
+
+                        </div>
+
+
+                        <div class="preview-box">
+
+                            <span>
+                                Precio promocional estimado
+                            </span>
+
+                            <strong>
+
+                                {{
+                                    percentagePreview()
+                                        | currency:
+                                        'USD'
+                                }}
+
+                            </strong>
+
+                        </div>
+
+                    </section>
+
+                }
+
+
+                @if (
+                    promotionForm.controls.type.value ===
+                    'FIXED_PRICE'
+                ) {
+
+                    <section class="discount-section">
+
+                        <div class="form-group">
+
+                            <label>
+                                Precio promocional *
+                            </label>
+
+                            <input
+                                type="number"
+                                min="0.01"
+                                step="0.01"
+                                formControlName="promotionalPrice"
+                            />
+
+                        </div>
+
+
+                        <div class="preview-box">
+
+                            <span>
+                                Precio normal
+                            </span>
+
+                            <strong>
+
+                                {{
+                                    selectedProductPrice()
+                                        | currency:
+                                        'USD'
+                                }}
+
+                            </strong>
+
+                        </div>
+
+                    </section>
+
+                }
+
+
+                @if (
+                    promotionForm.controls.type.value ===
+                    'COMBO'
+                ) {
+
+                    <section class="combo-section">
+
+                        <div class="section-heading">
+
+                            <div>
+
+                                <h3>
+                                    Productos del combo
+                                </h3>
+
+                                <p>
+                                    El combo requiere
+                                    al menos dos productos.
+                                </p>
+
+                            </div>
+
+
+                            <button
+                                type="button"
+                                class="add-item"
+                                (click)="addComboItem()">
+
+                                + Agregar producto
+
+                            </button>
+
+                        </div>
+
+
+                        <div
+                            formArrayName="items"
+                            class="combo-items">
+
+                            @for (
+                                item
+                                of items.controls;
+                                track $index;
+                                let i = $index
+                            ) {
+
+                                <div
+                                    class="combo-row"
+                                    [formGroupName]="i">
+
+
+                                    <div class="form-group">
+
+                                        <label>
+                                            Producto
+                                        </label>
+
+                                        <select
+                                            formControlName="product">
+
+                                            <option value="">
+                                                Seleccionar
+                                            </option>
+
+
+                                            @for (
+                                                product
+                                                of products();
+                                                track product._id
+                                            ) {
+
+                                                <option
+                                                    [value]="
+                                                        product._id
+                                                    ">
+
+                                                    {{
+                                                        product.name
+                                                    }}
+
+                                                    ·
+
+                                                    {{
+                                                        product.salePrice
+                                                            | currency:
+                                                            'USD'
+                                                    }}
+
+                                                </option>
+
+                                            }
+
+                                        </select>
+
+                                    </div>
+
+
+                                    <div class="form-group">
+
+                                        <label>
+                                            Cantidad
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            min="0.001"
+                                            step="0.001"
+                                            formControlName="quantity"
+                                        />
+
+                                    </div>
+
+
+                                    <button
+                                        type="button"
+                                        class="remove-item"
+                                        [disabled]="
+                                            items.length <= 2
+                                        "
+                                        (click)="
+                                            removeComboItem(i)
+                                        ">
+
+                                        ×
+
+                                    </button>
+
+                                </div>
+
+                            }
+
+                        </div>
+
+
+                        <div class="combo-summary">
+
+                            <div>
+
+                                <span>
+                                    Precio normal estimado
+                                </span>
+
+                                <strong>
+
+                                    {{
+                                        comboBasePrice()
+                                            | currency:
+                                            'USD'
+                                    }}
+
+                                </strong>
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label>
+                                    Precio del combo *
+                                </label>
+
+                                <input
+                                    type="number"
+                                    min="0.01"
+                                    step="0.01"
+                                    formControlName="promotionalPrice"
+                                />
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                }
+
+
+                <section class="dates-grid">
+
+                    <div class="form-group">
+
+                        <label>
+                            Inicio *
+                        </label>
+
+                        <input
+                            type="datetime-local"
+                            formControlName="startDate"
+                        />
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Finalización *
+                        </label>
+
+                        <input
+                            type="datetime-local"
+                            formControlName="endDate"
+                        />
+
+                    </div>
+
+                </section>
+
+
+                <div class="form-group">
+
+                    <label>
+                        URL de imagen
+                    </label>
+
+                    <input
+                        type="text"
+                        formControlName="imageUrl"
+                        placeholder="https://..."
+                    />
+
+                </div>
+
+
+                <div class="visibility-option">
+
+                    <label>
+
+                        <input
+                            type="checkbox"
+                            formControlName="publicVisible"
+                        />
+
+                        Publicar promoción
+                        en la página web
+
+                    </label>
+
+                </div>
+
+
+                <footer class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="secondary"
+                        (click)="closeForm()">
+
+                        Cancelar
+
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        class="primary"
+                        [disabled]="saving()">
+
+                        @if (saving()) {
+
+                            Guardando...
+
+                        } @else {
+
+                            {{
+                                editingPromotion()
+                                    ? 'Guardar cambios'
+                                    : 'Crear promoción'
+                            }}
+
+                        }
+
+                    </button>
+
+                </footer>
+
+            </form>
+
+        </section>
+
+    </div>
+
+}

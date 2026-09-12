@@ -1,0 +1,94 @@
+.footer {
+
+    margin-top:
+        70px;
+
+    background:
+        var(--porto-charcoal);
+
+    color:
+        var(--porto-cream);
+}
+
+
+.footer-content {
+
+    padding:
+        55px 0;
+
+    display:
+        grid;
+
+    grid-template-columns:
+        1fr 2fr;
+
+    gap:
+        50px;
+}
+
+
+.footer h3 {
+
+    color:
+        white;
+
+    font-size:
+        1.6rem;
+}
+
+
+.footer p {
+
+    margin:
+        4px 0;
+}
+
+
+.footer-values {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(
+            3,
+            1fr
+        );
+
+    gap:
+        20px;
+
+    align-items:
+        center;
+}
+
+
+.footer-values span {
+
+    text-align:
+        center;
+
+    padding:
+        20px;
+
+    border-left:
+        1px solid
+        rgba(244,233,220,.2);
+}
+
+
+.copyright {
+
+    text-align:
+        center;
+
+    padding:
+        15px;
+
+    border-top:
+        1px solid
+        rgba(244,233,220,.15);
+
+    font-size:
+        .8rem;
+}

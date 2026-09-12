@@ -1,0 +1,332 @@
+<!-- seccion hero -->
+<section class="hero">
+  <div class="hero-overlay">
+    <div class="container hero-content">
+      <div class="hero-text">
+        <span class="eyebrow"> MANABÍ · ECUADOR </span>
+
+        <h1>
+          PORTO
+          <br />
+          STEAK
+        </h1>
+
+        <p class="slogan">Calidad premium a tu medida</p>
+
+        <p class="hero-description">
+          Cortes seleccionados y empacados al vacío para conservar su frescura, calidad y sabor.
+        </p>
+
+        <div class="hero-actions">
+          <a routerLink="/productos" class="btn-primary"> Ver productos </a>
+
+          <a [href]="generalWhatsapp()" target="_blank" rel="noopener" class="btn-whatsapp">
+            Pedir por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- seccion valores de la marca -->
+<section class="brand-values">
+  <div class="container values-grid">
+    <article>
+      <div class="value-icon">✓</div>
+
+      <h3>Calidad que se nota</h3>
+
+      <p>Seleccionamos nuestros productos buscando calidad y confianza.</p>
+    </article>
+
+    <article>
+      <div class="value-icon">◇</div>
+
+      <h3>Cortes seleccionados</h3>
+
+      <p>Productos preparados pensando en cada ocasión y cada cliente.</p>
+    </article>
+
+    <article>
+      <div class="value-icon">▣</div>
+
+      <h3>Máxima frescura</h3>
+
+      <p>Empacado al vacío para ayudar a conservar calidad y frescura.</p>
+    </article>
+  </div>
+</section>
+
+<!-- seccion producto destacado -->
+
+<section class="products-section">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="section-label"> SELECCIÓN PORTO </span>
+
+        <h2>Nuestros productos</h2>
+
+        <p>Cortes seleccionados y preparados para ofrecer calidad y frescura.</p>
+      </div>
+
+      <a routerLink="/productos" class="btn-outline"> Ver catálogo completo </a>
+    </div>
+
+    @if (loadingProducts) {
+      <div class="state-message">Cargando productos...</div>
+    } @else if (productError) {
+      <div class="state-message">No fue posible cargar los productos.</div>
+    } @else if (featuredProducts.length === 0) {
+      <div class="state-message">Próximamente publicaremos nuestros productos.</div>
+    } @else {
+      <div class="products-grid">
+        @for (product of featuredProducts; track product._id) {
+          <article class="product-card">
+            <div class="product-image">
+              <img [src]="productImage(product)" [alt]="product.name" />
+
+              @if (product.category) {
+                <span class="category-badge">
+                  {{ product.category.name }}
+                </span>
+              }
+            </div>
+
+            <div class="product-body">
+              <span class="product-code">
+                {{ product.code }}
+              </span>
+
+              <h3>
+                {{ product.name }}
+              </h3>
+
+              <p class="product-description">
+                {{ product.description || 'Producto seleccionado Porto Steak.' }}
+              </p>
+
+              <div class="product-footer">
+                <div>
+                  <span class="price">
+                    {{ product.salePrice | currency: 'USD' : 'symbol' : '1.2-2' }}
+                  </span>
+
+                  <span class="unit"> / {{ product.unit }} </span>
+                </div>
+
+                <a routerLink="/productos" class="product-link"> Ver producto → </a>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- seccion promociones -->
+
+<section class="promotions-section">
+
+  <div class="container">
+
+    <div class="section-heading light">
+
+      <div>
+
+        <span class="section-label">
+          OPORTUNIDADES PORTO
+        </span>
+
+        <h2>
+          Promociones
+        </h2>
+
+        <p>
+          Selecciones especiales disponibles
+          por tiempo limitado.
+        </p>
+
+      </div>
+
+
+      <a
+        routerLink="/promociones"
+        class="promotion-all-link">
+
+        Ver promociones →
+
+      </a>
+
+    </div>
+
+
+    @if (loadingPromotions) {
+
+      <div class="state-message light-text">
+        Cargando promociones...
+      </div>
+
+    } @else if (promotionError) {
+
+      <div class="state-message light-text">
+        No fue posible cargar las promociones.
+      </div>
+
+    } @else if (featuredPromotions.length === 0) {
+
+      <div class="state-message light-text">
+        No existen promociones vigentes actualmente.
+      </div>
+
+    } @else {
+
+      <div class="promotion-grid">
+
+        @for (
+          promotion of featuredPromotions;
+          track promotion._id
+        ) {
+
+          <article class="promotion-card">
+
+            <div class="promotion-image">
+
+              <img
+                [src]="promotionImage(promotion)"
+                [alt]="promotion.title"
+              />
+
+
+              @if (promotion.discountPercentage) {
+
+                <span class="discount-badge">
+
+                  -{{ promotion.discountPercentage }}%
+
+                </span>
+
+              }
+
+            </div>
+
+
+            <div class="promotion-body">
+
+              <span class="promotion-type">
+
+                @switch (promotion.type) {
+
+                  @case ('PERCENTAGE') {
+                    DESCUENTO
+                  }
+
+                  @case ('FIXED_PRICE') {
+                    PRECIO ESPECIAL
+                  }
+
+                  @case ('COMBO') {
+                    COMBO PORTO
+                  }
+
+                }
+
+              </span>
+
+
+              <h3>
+                {{ promotion.title }}
+              </h3>
+
+
+              <p>
+                {{ promotion.description }}
+              </p>
+
+
+              <div class="promotion-price">
+
+                <span class="old-price">
+
+                  {{
+                    promotion.basePrice
+                      | currency:
+                        'USD':
+                        'symbol':
+                        '1.2-2'
+                  }}
+
+                </span>
+
+
+                <strong>
+
+                  {{
+                    promotion.promotionalPrice
+                      | currency:
+                        'USD':
+                        'symbol':
+                        '1.2-2'
+                  }}
+
+                </strong>
+
+              </div>
+
+
+              <div
+                class="availability"
+                [class.unavailable]="!promotion.available">
+
+                {{
+                  promotion.available
+                    ? 'Disponible'
+                    : 'Temporalmente agotado'
+                }}
+
+              </div>
+
+
+              <a
+                [href]="promotionWhatsapp(promotion)"
+                target="_blank"
+                rel="noopener"
+                class="promotion-whatsapp">
+
+                Consultar por WhatsApp
+
+              </a>
+
+            </div>
+
+          </article>
+
+        }
+
+      </div>
+
+    }
+
+  </div>
+
+</section>
+
+<!-- seccion CTA de WhatsApp -->
+
+<section class="whatsapp-section">
+  <div class="container whatsapp-content">
+    <div>
+      <span class="section-label"> ¿LISTO PARA PEDIR? </span>
+
+      <h2>Tu corte Porto Steak está a un mensaje de distancia</h2>
+
+      <p>Consulta disponibilidad, presentaciones y promociones directamente por WhatsApp.</p>
+    </div>
+
+    <a [href]="generalWhatsapp()" target="_blank" rel="noopener" class="whatsapp-large">
+      Contactar por WhatsApp
+    </a>
+  </div>
+</section>

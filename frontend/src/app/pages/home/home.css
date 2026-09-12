@@ -1,0 +1,1026 @@
+/* seccion hero */
+.hero {
+
+    min-height:
+        620px;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(43,43,43,.95),
+            rgba(43,43,43,.60)
+        );
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    color:
+        white;
+}
+
+
+.hero-overlay {
+
+    width:
+        100%;
+}
+
+
+.hero-content {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+}
+
+
+.hero-text {
+
+    max-width:
+        650px;
+}
+
+
+.eyebrow {
+
+    color:
+        var(--porto-cream);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .85rem;
+
+    letter-spacing:
+        3px;
+}
+
+
+.hero h1 {
+
+    margin:
+        15px 0 5px;
+
+    font-size:
+        clamp(
+            4rem,
+            10vw,
+            7rem
+        );
+
+    line-height:
+        .9;
+
+    letter-spacing:
+        -4px;
+}
+
+
+.slogan {
+
+    margin:
+        25px 0 15px;
+
+    font-size:
+        1.7rem;
+}
+
+
+.hero-description {
+
+    max-width:
+        540px;
+
+    font-size:
+        1.05rem;
+
+    color:
+        rgba(255,255,255,.85);
+}
+
+
+.hero-actions {
+
+    margin-top:
+        30px;
+
+    display:
+        flex;
+
+    gap:
+        15px;
+}
+
+
+.btn-whatsapp {
+
+    padding:
+        12px 22px;
+
+    background:
+        var(--porto-sage);
+
+    color:
+        white;
+
+    border-radius:
+        8px;
+
+    font-family:
+        var(--font-title);
+
+    font-weight:
+        700;
+}
+
+/* seccion valores de la marca */
+
+.brand-values {
+
+    padding:
+        70px 0;
+
+    background:
+        var(--porto-charcoal);
+
+    color:
+        white;
+}
+
+
+.values-grid {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(
+            3,
+            1fr
+        );
+
+    gap:
+        30px;
+}
+
+
+.values-grid article {
+
+    text-align:
+        center;
+
+    padding:
+        20px 35px;
+}
+
+
+.value-icon {
+
+    width:
+        62px;
+
+    height:
+        62px;
+
+    margin:
+        0 auto 20px;
+
+    border:
+        2px solid
+        var(--porto-cream);
+
+    border-radius:
+        50%;
+
+    display:
+        grid;
+
+    place-items:
+        center;
+
+    font-size:
+        1.6rem;
+}
+
+
+.values-grid h3 {
+
+    color:
+        var(--porto-cream);
+}
+
+/* seccion producto destacado, promociones, whatapps */
+
+.products-section {
+
+    padding:
+        90px 0;
+
+    background:
+        var(--porto-cream);
+}
+
+
+.section-heading {
+
+    display:
+        flex;
+
+    align-items:
+        end;
+
+    justify-content:
+        space-between;
+
+    gap:
+        30px;
+
+    margin-bottom:
+        45px;
+}
+
+
+.section-heading h2 {
+
+    margin:
+        8px 0;
+
+    color:
+        var(--porto-burgundy);
+
+    font-size:
+        clamp(
+            2rem,
+            5vw,
+            3rem
+        );
+}
+
+
+.section-heading p {
+
+    margin:
+        0;
+
+    max-width:
+        620px;
+}
+
+
+.section-label {
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .75rem;
+
+    font-weight:
+        700;
+
+    letter-spacing:
+        2.5px;
+
+    color:
+        var(--porto-wine);
+}
+
+
+.products-grid {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(
+            4,
+            minmax(
+                0,
+                1fr
+            )
+        );
+
+    gap:
+        24px;
+}
+
+
+.product-card {
+
+    overflow:
+        hidden;
+
+    background:
+        white;
+
+    border-radius:
+        var(--border-radius);
+
+    box-shadow:
+        0 10px 30px
+        rgba(
+            43,
+            43,
+            43,
+            .08
+        );
+
+    transition:
+        var(--transition);
+}
+
+
+.product-card:hover {
+
+    transform:
+        translateY(-5px);
+
+    box-shadow:
+        0 16px 36px
+        rgba(
+            43,
+            43,
+            43,
+            .14
+        );
+}
+
+
+.product-image {
+
+    height:
+        220px;
+
+    position:
+        relative;
+
+    overflow:
+        hidden;
+
+    background:
+        #ddd;
+}
+
+
+.product-image img {
+
+    width:
+        100%;
+
+    height:
+        100%;
+
+    object-fit:
+        cover;
+
+    transition:
+        transform
+        .4s ease;
+}
+
+
+.product-card:hover
+.product-image img {
+
+    transform:
+        scale(1.04);
+}
+
+
+.category-badge {
+
+    position:
+        absolute;
+
+    left:
+        15px;
+
+    bottom:
+        15px;
+
+    padding:
+        6px 11px;
+
+    border-radius:
+        30px;
+
+    background:
+        rgba(
+            90,
+            18,
+            18,
+            .93
+        );
+
+    color:
+        white;
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .7rem;
+
+    font-weight:
+        700;
+}
+
+
+.product-body {
+
+    padding:
+        22px;
+}
+
+
+.product-code {
+
+    font-family:
+        var(--font-title);
+
+    color:
+        var(--porto-sage);
+
+    font-size:
+        .7rem;
+
+    font-weight:
+        700;
+
+    letter-spacing:
+        1px;
+}
+
+
+.product-body h3 {
+
+    margin:
+        6px 0 10px;
+
+    font-size:
+        1.25rem;
+}
+
+
+.product-description {
+
+    min-height:
+        72px;
+
+    font-size:
+        .9rem;
+
+    color:
+        #666;
+}
+
+
+.product-footer {
+
+    margin-top:
+        20px;
+
+    padding-top:
+        17px;
+
+    border-top:
+        1px solid #eee;
+
+    display:
+        flex;
+
+    justify-content:
+        space-between;
+
+    align-items:
+        end;
+
+    gap:
+        10px;
+}
+
+
+.price {
+
+    color:
+        var(--porto-wine);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        1.25rem;
+
+    font-weight:
+        800;
+}
+
+
+.unit {
+
+    font-size:
+        .75rem;
+
+    color:
+        #777;
+}
+
+
+.product-link {
+
+    color:
+        var(--porto-burgundy);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .75rem;
+
+    font-weight:
+        700;
+}
+
+
+/* Promociones */
+
+.promotions-section {
+
+    padding:
+        90px 0;
+
+    background:
+        var(--porto-burgundy);
+
+    color:
+        white;
+}
+
+
+.section-heading.light h2,
+.section-heading.light p {
+
+    color:
+        white;
+}
+
+
+.promotions-section
+.section-label {
+
+    color:
+        var(--porto-cream);
+}
+
+
+.promotion-all-link {
+
+    font-family:
+        var(--font-title);
+
+    font-weight:
+        700;
+
+    color:
+        var(--porto-cream);
+}
+
+
+.promotion-grid {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(
+            3,
+            minmax(
+                0,
+                1fr
+            )
+        );
+
+    gap:
+        25px;
+}
+
+
+.promotion-card {
+
+    overflow:
+        hidden;
+
+    background:
+        white;
+
+    color:
+        var(--porto-charcoal);
+
+    border-radius:
+        var(--border-radius);
+}
+
+
+.promotion-image {
+
+    height:
+        230px;
+
+    position:
+        relative;
+
+    background:
+        #ddd;
+}
+
+
+.promotion-image img {
+
+    width:
+        100%;
+
+    height:
+        100%;
+
+    object-fit:
+        cover;
+}
+
+
+.discount-badge {
+
+    position:
+        absolute;
+
+    top:
+        15px;
+
+    right:
+        15px;
+
+    width:
+        62px;
+
+    height:
+        62px;
+
+    display:
+        grid;
+
+    place-items:
+        center;
+
+    background:
+        var(--porto-wine);
+
+    color:
+        white;
+
+    border-radius:
+        50%;
+
+    font-family:
+        var(--font-title);
+
+    font-weight:
+        800;
+}
+
+
+.promotion-body {
+
+    padding:
+        24px;
+}
+
+
+.promotion-type {
+
+    color:
+        var(--porto-wine);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .7rem;
+
+    letter-spacing:
+        1.5px;
+
+    font-weight:
+        700;
+}
+
+
+.promotion-body h3 {
+
+    margin:
+        7px 0 12px;
+}
+
+
+.promotion-price {
+
+    margin-top:
+        18px;
+
+    display:
+        flex;
+
+    align-items:
+        baseline;
+
+    gap:
+        12px;
+}
+
+
+.old-price {
+
+    color:
+        #999;
+
+    text-decoration:
+        line-through;
+}
+
+
+.promotion-price strong {
+
+    color:
+        var(--porto-wine);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        1.5rem;
+}
+
+
+.availability {
+
+    margin-top:
+        15px;
+
+    color:
+        var(--porto-sage);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .75rem;
+
+    font-weight:
+        700;
+}
+
+
+.availability.unavailable {
+
+    color:
+        var(--porto-wine);
+}
+
+
+/* CTA WhatsApp */
+
+.whatsapp-section {
+
+    padding:
+        75px 0;
+
+    background:
+        var(--porto-sage);
+
+    color:
+        white;
+}
+
+
+.whatsapp-content {
+
+    display:
+        flex;
+
+    justify-content:
+        space-between;
+
+    align-items:
+        center;
+
+    gap:
+        60px;
+}
+
+
+.whatsapp-content h2 {
+
+    max-width:
+        680px;
+
+    margin:
+        8px 0;
+
+    font-size:
+        clamp(
+            1.8rem,
+            4vw,
+            2.8rem
+        );
+}
+
+
+.whatsapp-content
+.section-label {
+
+    color:
+        white;
+}
+
+
+.whatsapp-large {
+
+    flex-shrink:
+        0;
+
+    padding:
+        16px 25px;
+
+    border-radius:
+        8px;
+
+    background:
+        var(--porto-charcoal);
+
+    color:
+        white;
+
+    font-family:
+        var(--font-title);
+
+    font-weight:
+        700;
+}
+
+
+.state-message {
+
+    padding:
+        50px 0;
+
+    text-align:
+        center;
+}
+
+
+.light-text {
+
+    color:
+        white;
+}
+
+/* seccion responsivo */
+
+@media (
+    max-width: 1000px
+) {
+
+    .products-grid {
+
+        grid-template-columns:
+            repeat(
+                2,
+                1fr
+            );
+    }
+
+
+    .promotion-grid {
+
+        grid-template-columns:
+            repeat(
+                2,
+                1fr
+            );
+    }
+}
+
+
+@media (
+    max-width: 700px
+) {
+
+    .section-heading {
+
+        align-items:
+            flex-start;
+
+        flex-direction:
+            column;
+    }
+
+
+    .products-grid,
+    .promotion-grid {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .whatsapp-content {
+
+        flex-direction:
+            column;
+
+        align-items:
+            flex-start;
+    }
+}
+
+.product-whatsapp {
+
+    display:
+        inline-block;
+
+    margin-top:
+        12px;
+
+    color:
+        var(--porto-sage);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .75rem;
+
+    font-weight:
+        700;
+}
+
+.product-whatsapp {
+    display: block;
+    margin-top: 14px;
+    padding: 10px 14px;
+    text-align: center;
+    background: var(--porto-sage);
+    color: white;
+    border-radius: 7px;
+    font-family: var(--font-title);
+    font-size: .78rem;
+    font-weight: 700;
+    transition: var(--transition);
+}
+
+.product-whatsapp:hover {
+    background: #68765A;
+}
+
+.promotion-whatsapp {
+
+    display: block;
+
+    margin-top: 18px;
+
+    padding: 11px 14px;
+
+    text-align: center;
+
+    background:
+        var(--porto-sage);
+
+    color:
+        white;
+
+    border-radius:
+        7px;
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .78rem;
+
+    font-weight:
+        700;
+
+    transition:
+        var(--transition);
+}
+
+
+.promotion-whatsapp:hover {
+
+    background:
+        #68765A;
+}

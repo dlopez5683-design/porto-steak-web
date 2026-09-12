@@ -1,0 +1,685 @@
+<header class="page-header">
+
+    <div>
+
+        <span>
+            COMERCIAL
+        </span>
+
+        <h1>
+            Ventas
+        </h1>
+
+        <p>
+            Registra ventas y controla
+            automáticamente la salida
+            de inventario.
+        </p>
+
+    </div>
+
+
+    <button
+        type="button"
+        class="primary-action"
+        (click)="openCreate()">
+
+        + Nueva venta
+
+    </button>
+
+</header>
+
+
+@if (successMessage()) {
+
+    <div class="message success">
+        {{ successMessage() }}
+    </div>
+
+}
+
+
+@if (errorMessage()) {
+
+    <div class="message error">
+        {{ errorMessage() }}
+    </div>
+
+}
+
+
+<section class="toolbar">
+
+    <input
+        type="search"
+        placeholder="Buscar venta o cliente..."
+        [value]="search()"
+        (input)="updateSearch($event)"
+    />
+
+
+    <select
+        [value]="statusFilter()"
+        (change)="updateStatusFilter($event)">
+
+        <option value="">
+            Todos los estados
+        </option>
+
+        <option value="CONFIRMED">
+            Confirmadas
+        </option>
+
+        <option value="CANCELLED">
+            Anuladas
+        </option>
+
+    </select>
+
+</section>
+
+
+@if (loading()) {
+
+    <div class="page-state">
+        Cargando ventas...
+    </div>
+
+} @else if (
+    filteredSales().length === 0
+) {
+
+    <div class="page-state">
+        No existen ventas registradas.
+    </div>
+
+} @else {
+
+    <section class="table-card">
+
+        <div class="table-responsive">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Venta</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Total</th>
+                        <th>Pago</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @for (
+                        sale
+                        of filteredSales();
+                        track sale._id
+                    ) {
+
+                        <tr>
+
+                            <td>
+                                <strong>
+                                    {{ sale.saleNumber }}
+                                </strong>
+                            </td>
+
+
+                            <td>
+
+                                {{
+                                    sale.saleDate
+                                        | date:
+                                        'dd/MM/yyyy'
+                                }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{
+                                    sale.customerName ||
+                                    'Consumidor final'
+                                }}
+
+                                @if (
+                                    sale.customerIdentification
+                                ) {
+
+                                    <br>
+
+                                    <small>
+                                        {{
+                                            sale.customerIdentification
+                                        }}
+                                    </small>
+
+                                }
+
+                            </td>
+
+
+                            <td>
+
+                                <strong class="amount">
+
+                                    {{
+                                        sale.total
+                                            | currency:
+                                            'USD'
+                                    }}
+
+                                </strong>
+
+                            </td>
+
+
+                            <td>
+
+                                {{
+                                    sale.paymentMethod
+                                }}
+
+                            </td>
+
+
+                            <td>
+
+                                <span
+                                    class="status"
+                                    [class.confirmed]="
+                                        sale.status ===
+                                        'CONFIRMED'
+                                    "
+                                    [class.cancelled]="
+                                        sale.status ===
+                                        'CANCELLED'
+                                    ">
+
+                                    {{
+                                        sale.status ===
+                                        'CONFIRMED'
+                                            ? 'Confirmada'
+                                            : 'Anulada'
+                                    }}
+
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                @if (
+                                    sale.status ===
+                                    'CONFIRMED'
+                                ) {
+
+                                    <button
+                                        type="button"
+                                        class="cancel-action"
+                                        (click)="cancelSale(sale)">
+
+                                        Anular
+
+                                    </button>
+
+                                } @else {
+
+                                    —
+
+                                }
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+}
+
+@if (formVisible()) {
+
+    <div class="modal-backdrop">
+
+        <section class="sale-modal">
+
+            <header class="modal-header">
+
+                <div>
+
+                    <span>
+                        VENTAS
+                    </span>
+
+                    <h2>
+                        Registrar venta
+                    </h2>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    (click)="closeForm()">
+
+                    ×
+
+                </button>
+
+            </header>
+
+
+            <form
+                [formGroup]="saleForm"
+                (ngSubmit)="save()">
+
+
+                <div class="general-grid">
+
+                    <div class="form-group">
+
+                        <label>
+                            Cliente
+                        </label>
+
+                        <input
+                            type="text"
+                            formControlName="customerName"
+                            placeholder="Consumidor final"
+                        />
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Cédula / RUC
+                        </label>
+
+                        <input
+                            type="text"
+                            formControlName="customerIdentification"
+                        />
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Teléfono
+                        </label>
+
+                        <input
+                            type="tel"
+                            formControlName="customerPhone"
+                        />
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Fecha *
+                        </label>
+
+                        <input
+                            type="date"
+                            formControlName="saleDate"
+                        />
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Forma de pago
+                        </label>
+
+                        <select
+                            formControlName="paymentMethod">
+
+                            <option value="CASH">
+                                Efectivo
+                            </option>
+
+                            <option value="TRANSFER">
+                                Transferencia
+                            </option>
+
+                            <option value="CARD">
+                                Tarjeta
+                            </option>
+
+                            <option value="OTHER">
+                                Otro
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="items-header">
+
+                    <div>
+
+                        <h3>
+                            Productos vendidos
+                        </h3>
+
+                        <p>
+                            Solo pueden venderse
+                            existencias disponibles.
+                        </p>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        class="add-item"
+                        (click)="addItem()">
+
+                        + Agregar producto
+
+                    </button>
+
+                </div>
+
+
+                <div
+                    formArrayName="items"
+                    class="items-list">
+
+
+                    @for (
+                        item
+                        of items.controls;
+                        track $index;
+                        let i = $index
+                    ) {
+
+                        <div
+                            class="item-row"
+                            [formGroupName]="i">
+
+
+                            <div class="form-group product-field">
+
+                                <label>
+                                    Producto
+                                </label>
+
+                                <select
+                                    formControlName="product">
+
+                                    <option value="">
+                                        Seleccionar
+                                    </option>
+
+
+                                    @for (
+                                        row
+                                        of products();
+                                        track row.product._id
+                                    ) {
+
+                                        <option
+                                            [value]="
+                                                row.product._id
+                                            "
+                                            [disabled]="
+                                                row.stock <= 0
+                                            ">
+
+                                            {{
+                                                row.product.name
+                                            }}
+
+                                            ·
+
+                                            Stock:
+                                            {{
+                                                row.stock
+                                            }}
+
+                                            {{
+                                                row.product.unit
+                                            }}
+
+                                        </option>
+
+                                    }
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label>
+                                    Cantidad
+                                </label>
+
+                                <input
+                                    type="number"
+                                    min="0.001"
+                                    step="0.001"
+                                    formControlName="quantity"
+                                />
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label>
+                                    Precio unitario
+                                </label>
+
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    formControlName="unitPrice"
+                                />
+
+                            </div>
+
+
+                            <div class="item-subtotal">
+
+                                <span>
+                                    Subtotal
+                                </span>
+
+                                <strong>
+
+                                    {{
+                                        itemSubtotal(i)
+                                            | currency:
+                                            'USD'
+                                    }}
+
+                                </strong>
+
+                            </div>
+
+
+                            <button
+                                type="button"
+                                class="remove-item"
+                                [disabled]="
+                                    items.length <= 1
+                                "
+                                (click)="removeItem(i)">
+
+                                ×
+
+                            </button>
+
+                        </div>
+
+                    }
+
+                </div>
+
+
+                <div class="sale-bottom">
+
+
+                    <div class="notes-area">
+
+                        <label>
+                            Observaciones
+                        </label>
+
+                        <textarea
+                            rows="4"
+                            formControlName="notes"
+                            placeholder="Observaciones sobre la venta..."
+                        ></textarea>
+
+                    </div>
+
+
+                    <div class="totals">
+
+                        <div>
+
+                            <span>
+                                Subtotal
+                            </span>
+
+                            <strong>
+
+                                {{
+                                    subtotal()
+                                        | currency:
+                                        'USD'
+                                }}
+
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <label>
+                                Impuestos
+                            </label>
+
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                formControlName="taxes"
+                            />
+
+                        </div>
+
+
+                        <div>
+
+                            <label>
+                                Descuento
+                            </label>
+
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                formControlName="discount"
+                            />
+
+                        </div>
+
+
+                        <div class="total-final">
+
+                            <span>
+                                TOTAL
+                            </span>
+
+                            <strong>
+
+                                {{
+                                    total()
+                                        | currency:
+                                        'USD'
+                                }}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <footer class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="secondary"
+                        (click)="closeForm()">
+
+                        Cancelar
+
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        class="primary"
+                        [disabled]="saving()">
+
+                        @if (saving()) {
+
+                            Registrando...
+
+                        } @else {
+
+                            Registrar venta
+
+                        }
+
+                    </button>
+
+                </footer>
+
+            </form>
+
+        </section>
+
+    </div>
+
+}

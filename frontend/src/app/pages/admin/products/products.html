@@ -1,0 +1,252 @@
+<header class="page-header">
+  <div>
+    <span> CATÁLOGO </span>
+
+    <h1>Productos</h1>
+
+    <p>Administra los productos disponibles en Porto Steak.</p>
+  </div>
+
+  <button type="button" class="primary-action" (click)="openCreate()">+ Nuevo producto</button>
+</header>
+
+@if (successMessage()) {
+  <div class="message success">
+    {{ successMessage() }}
+  </div>
+}
+
+@if (errorMessage()) {
+  <div class="message error">
+    {{ errorMessage() }}
+  </div>
+}
+
+<section class="toolbar">
+  <div class="search-box">
+    <input
+      type="search"
+      placeholder="Buscar por nombre, código o categoría..."
+      [value]="search()"
+      (input)="updateSearch($event)"
+    />
+  </div>
+
+  <div class="product-count">
+    {{ filteredProducts().length }}
+
+    productos
+  </div>
+</section>
+
+@if (loading()) {
+  <div class="page-state">Cargando productos...</div>
+} @else if (filteredProducts().length === 0) {
+  <div class="page-state">No se encontraron productos.</div>
+} @else {
+  <section class="table-card">
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Producto</th>
+
+            <th>Categoría</th>
+
+            <th>Unidad</th>
+
+            <th>Precio</th>
+
+            <th>Stock mínimo</th>
+
+            <th>Web</th>
+
+            <th>Estado</th>
+
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (product of filteredProducts(); track product._id) {
+            <tr>
+              <td>
+                <div class="product-cell">
+                  <img [src]="image(product)" [alt]="product.name" />
+
+                  <div>
+                    <strong>
+                      {{ product.name }}
+                    </strong>
+
+                    <span>
+                      {{ product.code }}
+                    </span>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                {{ product.category?.name || 'Sin categoría' }}
+              </td>
+
+              <td>
+                {{ product.unit }}
+              </td>
+
+              <td>
+                <strong class="price">
+                  {{ product.salePrice | currency: 'USD' }}
+                </strong>
+              </td>
+
+              <td>
+                {{ product.minimumStock }}
+
+                {{ product.unit }}
+              </td>
+
+              <td>
+                <span class="badge" [class.visible]="product.publicVisible">
+                  {{ product.publicVisible ? 'Visible' : 'Oculto' }}
+                </span>
+              </td>
+
+              <td>
+                <span class="status" [class.active]="product.active">
+                  {{ product.active ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+
+              <td>
+                <div class="actions">
+                  <button type="button" class="edit" (click)="openEdit(product)">Editar</button>
+
+                  @if (product.active) {
+                    <button type="button" class="deactivate" (click)="deactivate(product)">
+                      Desactivar
+                    </button>
+                  } @else {
+                    <button type="button" class="activate" (click)="activate(product)">
+                      Activar
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}
+
+@if (formVisible()) {
+  <div class="modal-backdrop">
+    <section class="product-modal">
+      <header class="modal-header">
+        <div>
+          <span> PRODUCTOS </span>
+
+          <h2>
+            {{ editingProduct() ? 'Editar producto' : 'Nuevo producto' }}
+          </h2>
+        </div>
+
+        <button type="button" class="close-button" (click)="closeForm()">×</button>
+      </header>
+
+      <form [formGroup]="productForm" (ngSubmit)="save()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label> Código * </label>
+
+            <input type="text" formControlName="code" placeholder="RES001" />
+          </div>
+
+          <div class="form-group wide">
+            <label> Nombre * </label>
+
+            <input type="text" formControlName="name" placeholder="Ribeye" />
+          </div>
+
+          <div class="form-group full">
+            <label> Descripción </label>
+
+            <textarea
+              rows="3"
+              formControlName="description"
+              placeholder="Descripción del producto..."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label> Categoría * </label>
+
+            <select formControlName="category">
+              <option value="">Seleccionar</option>
+
+              @for (category of categories(); track category._id) {
+                <option [value]="category._id">
+                  {{ category.name }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label> Unidad * </label>
+
+            <select formControlName="unit">
+              <option value="kg">Kilogramo</option>
+
+              <option value="lb">Libra</option>
+
+              <option value="unidad">Unidad</option>
+
+              <option value="paquete">Paquete</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label> Precio de venta * </label>
+
+            <input type="number" min="0" step="0.01" formControlName="salePrice" />
+          </div>
+
+          <div class="form-group">
+            <label> Stock mínimo * </label>
+
+            <input type="number" min="0" step="0.001" formControlName="minimumStock" />
+          </div>
+
+          <div class="form-group full">
+            <label> URL de imagen </label>
+
+            <input type="text" formControlName="imageUrl" placeholder="https://..." />
+          </div>
+
+          <div class="form-group full checkbox-group">
+            <label>
+              <input type="checkbox" formControlName="publicVisible" />
+
+              Mostrar producto en el catálogo público
+            </label>
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="secondary-button" (click)="closeForm()">Cancelar</button>
+
+          <button type="submit" class="save-button" [disabled]="saving()">
+            @if (saving()) {
+              Guardando...
+            } @else {
+              {{ editingProduct() ? 'Guardar cambios' : 'Crear producto' }}
+            }
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}

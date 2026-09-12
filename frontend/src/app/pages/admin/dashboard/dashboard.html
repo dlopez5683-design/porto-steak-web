@@ -1,0 +1,323 @@
+<header class="dashboard-header">
+
+    <div>
+
+        <span>
+            PORTO STEAK
+        </span>
+
+        <h1>
+            Dashboard
+        </h1>
+
+        <p>
+            Resumen general del negocio.
+        </p>
+
+    </div>
+
+</header>
+
+
+@if (loading()) {
+
+    <div class="dashboard-state">
+        Cargando indicadores...
+    </div>
+
+} @else if (error()) {
+
+    <div class="dashboard-state">
+        No fue posible cargar
+        el dashboard.
+    </div>
+
+} @else if (data()) {
+
+    <section class="metrics-grid">
+
+
+        <article class="metric-card">
+
+            <span>
+                VENTAS HOY
+            </span>
+
+            <strong>
+
+                {{
+                    data()
+                        .cards
+                        .salesToday
+                        .total
+                        | currency:
+                        'USD'
+                }}
+
+            </strong>
+
+            <small>
+
+                {{
+                    data()
+                        .cards
+                        .salesToday
+                        .count
+                }}
+
+                ventas
+
+            </small>
+
+        </article>
+
+
+        <article class="metric-card">
+
+            <span>
+                VENTAS DEL MES
+            </span>
+
+            <strong>
+
+                {{
+                    data()
+                        .cards
+                        .salesMonth
+                        .total
+                        | currency:
+                        'USD'
+                }}
+
+            </strong>
+
+            <small>
+
+                Ticket promedio:
+
+                {{
+                    data()
+                        .cards
+                        .salesMonth
+                        .averageTicket
+                        | currency:
+                        'USD'
+                }}
+
+            </small>
+
+        </article>
+
+
+        <article class="metric-card">
+
+            <span>
+                COMPRAS DEL MES
+            </span>
+
+            <strong>
+
+                {{
+                    data()
+                        .cards
+                        .purchasesMonth
+                        .total
+                        | currency:
+                        'USD'
+                }}
+
+            </strong>
+
+            <small>
+
+                {{
+                    data()
+                        .cards
+                        .purchasesMonth
+                        .count
+                }}
+
+                compras
+
+            </small>
+
+        </article>
+
+
+        <article
+            class="metric-card alert">
+
+            <span>
+                STOCK BAJO
+            </span>
+
+            <strong>
+
+                {{
+                    data()
+                        .cards
+                        .lowStockProducts
+                }}
+
+            </strong>
+
+            <small>
+                productos requieren atención
+            </small>
+
+        </article>
+
+    </section>
+
+
+    <section class="dashboard-grid">
+
+
+        <article class="dashboard-panel">
+
+            <div class="panel-title">
+
+                <div>
+
+                    <span>
+                        INVENTARIO
+                    </span>
+
+                    <h2>
+                        Stock bajo
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            @if (
+                data()
+                    .inventory
+                    .lowStockProducts
+                    .length === 0
+            ) {
+
+                <p class="empty">
+                    No existen productos
+                    con stock bajo.
+                </p>
+
+            } @else {
+
+                <div class="stock-list">
+
+                    @for (
+                        item of
+                        data()
+                            .inventory
+                            .lowStockProducts;
+                        track item.productId
+                    ) {
+
+                        <div class="stock-row">
+
+                            <div>
+
+                                <strong>
+                                    {{ item.name }}
+                                </strong>
+
+                                <span>
+                                    {{ item.code }}
+                                </span>
+
+                            </div>
+
+
+                            <div class="stock-value">
+
+                                {{
+                                    item.stock
+                                }}
+
+                                {{ item.unit }}
+
+                            </div>
+
+                        </div>
+
+                    }
+
+                </div>
+
+            }
+
+        </article>
+
+
+        <article class="dashboard-panel">
+
+            <div class="panel-title">
+
+                <div>
+
+                    <span>
+                        VENTAS
+                    </span>
+
+                    <h2>
+                        Productos destacados
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="top-products">
+
+                @for (
+                    product of
+                    data().topProducts;
+                    track product.productId
+                ) {
+
+                    <div class="top-row">
+
+                        <div>
+
+                            <strong>
+                                {{ product.name }}
+                            </strong>
+
+                            <span>
+
+                                {{
+                                    product.quantitySold
+                                }}
+
+                                {{ product.unit }}
+
+                            </span>
+
+                        </div>
+
+
+                        <strong>
+
+                            {{
+                                product.revenue
+                                    | currency:
+                                    'USD'
+                            }}
+
+                        </strong>
+
+                    </div>
+
+                }
+
+            </div>
+
+        </article>
+
+    </section>
+
+}
