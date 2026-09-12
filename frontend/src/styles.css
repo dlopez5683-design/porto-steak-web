@@ -1,1 +1,200 @@
 /* You can add global styles to this file, and also import other style files */
+:root {
+
+    /* Identidad Porto Steak */
+
+    --porto-wine: #7A1F1F;
+    --porto-burgundy: #5A1212;
+    --porto-cream: #F4E9DC;
+    --porto-charcoal: #2B2B2B;
+    --porto-sage: #7C8A6D;
+
+    --porto-white: #FFFFFF;
+
+    --font-title:
+        'Montserrat',
+        sans-serif;
+
+    --font-body:
+        'Lora',
+        serif;
+
+    --border-radius:
+        12px;
+
+    --transition:
+        0.25s ease;
+}
+
+
+* {
+    box-sizing: border-box;
+}
+
+
+html {
+    scroll-behavior: smooth;
+}
+
+
+body {
+
+    margin: 0;
+
+    background:
+        var(--porto-cream);
+
+    color:
+        var(--porto-charcoal);
+
+    font-family:
+        var(--font-body);
+
+    line-height: 1.6;
+}
+
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+
+    font-family:
+        var(--font-title);
+
+    margin-top: 0;
+}
+
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+
+button,
+input,
+select,
+textarea {
+
+    font: inherit;
+}
+
+
+button {
+    cursor: pointer;
+}
+
+
+.container {
+
+    width:
+        min(
+            1200px,
+            calc(100% - 40px)
+        );
+
+    margin:
+        0 auto;
+}
+
+
+/* Botón principal */
+
+.btn-primary {
+
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    gap:
+        8px;
+
+    background:
+        var(--porto-wine);
+
+    color:
+        white;
+
+    border:
+        none;
+
+    border-radius:
+        8px;
+
+    padding:
+        12px 22px;
+
+    font-family:
+        var(--font-title);
+
+    font-weight:
+        700;
+
+    transition:
+        var(--transition);
+}
+
+
+.btn-primary:hover {
+
+    background:
+        var(--porto-burgundy);
+
+    transform:
+        translateY(-1px);
+}
+
+
+/* Botón secundario */
+
+.btn-outline {
+
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border:
+        2px solid
+        var(--porto-wine);
+
+    background:
+        transparent;
+
+    color:
+        var(--porto-wine);
+
+    border-radius:
+        8px;
+
+    padding:
+        10px 20px;
+
+    font-family:
+        var(--font-title);
+
+    font-weight:
+        700;
+}
+
+
+.btn-outline:hover {
+
+    background:
+        var(--porto-wine);
+
+    color:
+        white;
+}

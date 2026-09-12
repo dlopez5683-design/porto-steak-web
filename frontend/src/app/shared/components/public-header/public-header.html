@@ -1,0 +1,72 @@
+<header class="header">
+
+    <div class="container header-content">
+
+        <a
+            routerLink="/"
+            class="brand">
+
+            <img
+                src="/images/brand/logo-porto-steak.png"
+                alt="Porto Steak">
+
+            <div class="brand-text">
+
+                <strong>
+                    PORTO STEAK
+                </strong>
+
+                <span>
+                    Calidad premium a tu medida
+                </span>
+
+            </div>
+
+        </a>
+
+
+        <nav class="nav">
+
+            <a
+                routerLink="/"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{
+                    exact: true
+                }">
+
+                Inicio
+
+            </a>
+
+
+            <a
+                routerLink="/productos"
+                routerLinkActive="active">
+
+                Productos
+
+            </a>
+
+
+            <a
+                routerLink="/promociones"
+                routerLinkActive="active">
+
+                Promociones
+
+            </a>
+
+
+            <a
+                routerLink="/login"
+                class="admin-link">
+
+                Acceso
+
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>

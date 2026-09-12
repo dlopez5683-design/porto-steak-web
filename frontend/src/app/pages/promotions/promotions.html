@@ -1,0 +1,317 @@
+<section class="promotions-hero">
+
+    <div class="container">
+
+        <span class="eyebrow">
+            PORTO STEAK
+        </span>
+
+        <h1>
+            Promociones
+        </h1>
+
+        <p>
+            Descubre nuestras ofertas,
+            precios especiales y combos
+            disponibles por tiempo limitado.
+        </p>
+
+    </div>
+
+</section>
+
+
+<section class="promotions-content">
+
+    <div class="container">
+
+        @if (loading) {
+
+            <div class="state-message">
+
+                Cargando promociones...
+
+            </div>
+
+        } @else if (error) {
+
+            <div class="state-message">
+
+                No fue posible cargar
+                las promociones.
+
+            </div>
+
+        } @else if (
+            promotions.length === 0
+        ) {
+
+            <div class="empty-state">
+
+                <span>
+                    PORTO STEAK
+                </span>
+
+                <h2>
+                    No existen promociones
+                    vigentes actualmente
+                </h2>
+
+                <p>
+                    Consulta nuestro catálogo
+                    o contáctanos por WhatsApp
+                    para conocer nuestros productos.
+                </p>
+
+            </div>
+
+        } @else {
+
+            <div class="promotions-grid">
+
+                @for (
+                    promotion
+                    of promotions;
+                    track promotion._id
+                ) {
+
+                    <article
+                        class="promotion-card">
+
+                        <div
+                            class="promotion-image">
+
+                            <img
+                                [src]="image(promotion)"
+                                [alt]="promotion.title">
+
+
+                            <span
+                                class="type-badge">
+
+                                {{
+                                    typeLabel(
+                                        promotion
+                                    )
+                                }}
+
+                            </span>
+
+
+                            @if (
+                                promotion.discountPercentage
+                            ) {
+
+                                <span
+                                    class="discount-badge">
+
+                                    -{{
+                                        promotion
+                                            .discountPercentage
+                                    }}%
+
+                                </span>
+
+                            }
+
+                        </div>
+
+
+                        <div
+                            class="promotion-body">
+
+                            <span
+                                class="promotion-code">
+
+                                {{
+                                    promotion.code
+                                }}
+
+                            </span>
+
+
+                            <h2>
+
+                                {{
+                                    promotion.title
+                                }}
+
+                            </h2>
+
+
+                            <p
+                                class="description">
+
+                                {{
+                                    promotion.description
+                                }}
+
+                            </p>
+
+
+                            @if (
+                                promotion.type ===
+                                'COMBO'
+                            ) {
+
+                                <div
+                                    class="combo-products">
+
+                                    <span
+                                        class="combo-title">
+
+                                        Este combo incluye:
+
+                                    </span>
+
+
+                                    @for (
+                                        item
+                                        of promotion.items;
+                                        track $index
+                                    ) {
+
+                                        <div
+                                            class="combo-item">
+
+                                            <span>
+
+                                                {{
+                                                    item.quantity
+                                                }}
+                                                {{
+                                                    item.unit
+                                                }}
+
+                                                ·
+
+                                                {{
+                                                    comboProductName(item)
+                                                }}
+
+                                            </span>
+
+                                        </div>
+
+                                    }
+
+                                </div>
+
+                            }
+
+
+                            <div
+                                class="price-block">
+
+                                <div>
+
+                                    <span
+                                        class="normal-label">
+
+                                        Precio normal
+
+                                    </span>
+
+                                    <span
+                                        class="normal-price">
+
+                                        {{
+                                            promotion.basePrice
+                                                | currency:
+                                                'USD':
+                                                'symbol':
+                                                '1.2-2'
+                                        }}
+
+                                    </span>
+
+                                </div>
+
+
+                                <div>
+
+                                    <span
+                                        class="promo-label">
+
+                                        Precio Porto
+
+                                    </span>
+
+                                    <strong>
+
+                                        {{
+                                            promotion
+                                                .promotionalPrice
+                                                | currency:
+                                                'USD':
+                                                'symbol':
+                                                '1.2-2'
+                                        }}
+
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <div
+                                class="promotion-info">
+
+                                <span>
+
+                                    Vigente hasta:
+
+                                    <strong>
+
+                                        {{
+                                            promotion.endDate
+                                                | date:
+                                                'dd/MM/yyyy'
+                                        }}
+
+                                    </strong>
+
+                                </span>
+
+
+                                <span
+                                    class="availability"
+                                    [class.unavailable]="
+                                        !promotion.available
+                                    ">
+
+                                    {{
+                                        promotion.available
+                                            ? 'Disponible'
+                                            : 'Temporalmente agotado'
+                                    }}
+
+                                </span>
+
+                            </div>
+
+
+                            <a
+                                [href]="whatsapp(promotion)"
+                                target="_blank"
+                                rel="noopener"
+                                class="whatsapp-button">
+
+                                Consultar por WhatsApp
+
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                }
+
+            </div>
+
+        }
+
+    </div>
+
+</section>

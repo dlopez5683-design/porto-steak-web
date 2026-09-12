@@ -1,0 +1,47 @@
+.admin-shell {
+
+    min-height:
+        100vh;
+
+    display:
+        grid;
+
+    grid-template-columns:
+        270px
+        minmax(
+            0,
+            1fr
+        );
+
+    background:
+        #F6F3EF;
+}
+
+
+.admin-content {
+
+    min-width:
+        0;
+
+    padding:
+        35px;
+}
+
+
+@media (
+    max-width: 900px
+) {
+
+    .admin-shell {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .admin-content {
+
+        padding:
+            20px;
+    }
+}

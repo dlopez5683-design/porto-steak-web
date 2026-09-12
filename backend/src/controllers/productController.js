@@ -310,6 +310,76 @@ const deactivateProduct = async (req, res) => {
     }
 };
 
+const activateProduct =
+    async (req, res) => {
+
+        try {
+
+            const { id } =
+                req.params;
+
+
+            const product =
+                await Product.findById(id);
+
+
+            if (!product) {
+
+                return res.status(404).json({
+                    success: false,
+                    message:
+                        'Producto no encontrado'
+                });
+            }
+
+
+            if (product.active) {
+
+                return res.status(409).json({
+                    success: false,
+                    message:
+                        'El producto ya está activo'
+                });
+            }
+
+
+            product.active =
+                true;
+
+
+            await product.save();
+
+
+            return res.status(200).json({
+
+                success: true,
+
+                message:
+                    'Producto activado correctamente',
+
+                product
+            });
+
+
+        } catch (error) {
+
+            console.error(
+                'Error activando producto:',
+                error
+            );
+
+
+            return res.status(500).json({
+
+                success: false,
+
+                message:
+                    'Error interno del servidor'
+            });
+        }
+    };
+
+
 
 module.exports = {
     createProduct,
@@ -317,5 +387,6 @@ module.exports = {
     getPublicProducts,
     getProductById,
     updateProduct,
-    deactivateProduct
+    deactivateProduct,
+    activateProduct
 };

@@ -1,0 +1,178 @@
+.header {
+
+    background:
+        var(--porto-burgundy);
+
+    color:
+        white;
+
+    position:
+        sticky;
+
+    top:
+        0;
+
+    z-index:
+        1000;
+
+    box-shadow:
+        0 2px 12px
+        rgba(0, 0, 0, 0.12);
+}
+
+
+.header-content {
+
+    min-height:
+        84px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    gap:
+        30px;
+}
+
+
+.brand {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        12px;
+}
+
+
+.brand img {
+
+    width:
+        62px;
+
+    height:
+        62px;
+
+    object-fit:
+        contain;
+}
+
+
+.brand-text {
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+}
+
+
+.brand-text strong {
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        1.25rem;
+
+    letter-spacing:
+        1px;
+}
+
+
+.brand-text span {
+
+    font-size:
+        0.78rem;
+
+    opacity:
+        0.85;
+}
+
+
+.nav {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        28px;
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        0.9rem;
+
+    font-weight:
+        600;
+}
+
+
+.nav a {
+
+    position:
+        relative;
+}
+
+
+.nav a:not(.admin-link)::after {
+
+    content:
+        '';
+
+    position:
+        absolute;
+
+    left:
+        0;
+
+    bottom:
+        -7px;
+
+    width:
+        0;
+
+    height:
+        2px;
+
+    background:
+        var(--porto-cream);
+
+    transition:
+        var(--transition);
+}
+
+
+.nav a:hover::after,
+.nav a.active::after {
+
+    width:
+        100%;
+}
+
+
+.admin-link {
+
+    padding:
+        9px 16px;
+
+    border:
+        1px solid
+        rgba(255,255,255,.6);
+
+    border-radius:
+        6px;
+}

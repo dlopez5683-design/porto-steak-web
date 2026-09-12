@@ -1,0 +1,491 @@
+.login-page {
+
+    min-height:
+        100vh;
+
+    display:
+        grid;
+
+    grid-template-columns:
+        1.1fr
+        .9fr;
+
+    background:
+        var(--porto-cream);
+}
+
+
+.login-brand {
+
+    position:
+        relative;
+
+    padding:
+        55px 8%;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    justify-content:
+        space-between;
+
+    background:
+        linear-gradient(
+            145deg,
+            var(--porto-burgundy),
+            #2B0B0B
+        );
+
+    color:
+        white;
+}
+
+
+.back-link {
+
+    width:
+        fit-content;
+
+    color:
+        var(--porto-cream);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .82rem;
+
+    font-weight:
+        700;
+}
+
+
+.brand-content {
+
+    max-width:
+        680px;
+
+    margin:
+        auto 0;
+}
+
+
+.brand-label {
+
+    color:
+        var(--porto-cream);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .75rem;
+
+    font-weight:
+        700;
+
+    letter-spacing:
+        3px;
+}
+
+
+.brand-content h1 {
+
+    margin:
+        18px 0;
+
+    font-size:
+        clamp(
+            3rem,
+            6vw,
+            5.5rem
+        );
+
+    line-height:
+        1;
+}
+
+
+.brand-content p {
+
+    max-width:
+        540px;
+
+    font-size:
+        1.1rem;
+
+    color:
+        rgba(
+            255,
+            255,
+            255,
+            .8
+        );
+}
+
+
+.brand-values {
+
+    margin-top:
+        35px;
+
+    display:
+        flex;
+
+    flex-wrap:
+        wrap;
+
+    gap:
+        12px;
+}
+
+
+.brand-values span {
+
+    padding:
+        8px 14px;
+
+    border:
+        1px solid
+        rgba(
+            255,
+            255,
+            255,
+            .35
+        );
+
+    border-radius:
+        30px;
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .72rem;
+}
+
+
+.login-area {
+
+    padding:
+        50px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+}
+
+
+.login-card {
+
+    width:
+        min(
+            430px,
+            100%
+        );
+
+    padding:
+        45px;
+
+    background:
+        white;
+
+    border-radius:
+        16px;
+
+    box-shadow:
+        0 20px 60px
+        rgba(
+            43,
+            43,
+            43,
+            .12
+        );
+}
+
+
+.login-header span {
+
+    color:
+        var(--porto-wine);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .7rem;
+
+    font-weight:
+        700;
+
+    letter-spacing:
+        2px;
+}
+
+
+.login-header h2 {
+
+    margin:
+        8px 0;
+
+    color:
+        var(--porto-burgundy);
+
+    font-size:
+        2.2rem;
+}
+
+
+.login-header p {
+
+    margin:
+        0 0 30px;
+
+    color:
+        #777;
+}
+
+
+.form-group {
+
+    margin-bottom:
+        22px;
+}
+
+
+.form-group label {
+
+    display:
+        block;
+
+    margin-bottom:
+        7px;
+
+    color:
+        var(--porto-charcoal);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .78rem;
+
+    font-weight:
+        700;
+}
+
+
+.form-group input {
+
+    width:
+        100%;
+
+    height:
+        48px;
+
+    padding:
+        0 14px;
+
+    border:
+        1px solid
+        #D8D0C8;
+
+    border-radius:
+        8px;
+
+    outline:
+        none;
+
+    background:
+        #FCFAF8;
+
+    transition:
+        .2s ease;
+}
+
+
+.form-group input:focus {
+
+    border-color:
+        var(--porto-wine);
+
+    box-shadow:
+        0 0 0 3px
+        rgba(
+            122,
+            31,
+            31,
+            .08
+        );
+}
+
+
+.field-error {
+
+    display:
+        block;
+
+    margin-top:
+        6px;
+
+    color:
+        var(--porto-wine);
+}
+
+
+.login-error {
+
+    margin-bottom:
+        20px;
+
+    padding:
+        12px 14px;
+
+    border-radius:
+        7px;
+
+    background:
+        rgba(
+            122,
+            31,
+            31,
+            .08
+        );
+
+    color:
+        var(--porto-wine);
+
+    font-size:
+        .85rem;
+}
+
+
+.login-button {
+
+    width:
+        100%;
+
+    height:
+        50px;
+
+    border:
+        none;
+
+    border-radius:
+        8px;
+
+    background:
+        var(--porto-wine);
+
+    color:
+        white;
+
+    font-family:
+        var(--font-title);
+
+    font-weight:
+        700;
+
+    cursor:
+        pointer;
+}
+
+
+.login-button:hover:not(:disabled) {
+
+    background:
+        var(--porto-burgundy);
+}
+
+
+.login-button:disabled {
+
+    opacity:
+        .65;
+
+    cursor:
+        not-allowed;
+}
+
+
+.login-footer {
+
+    margin-top:
+        30px;
+
+    padding-top:
+        20px;
+
+    border-top:
+        1px solid #eee;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    text-align:
+        center;
+}
+
+
+.login-footer span {
+
+    font-family:
+        var(--font-title);
+
+    font-weight:
+        800;
+}
+
+
+.login-footer small {
+
+    color:
+        #777;
+}
+
+
+@media (
+    max-width: 850px
+) {
+
+    .login-page {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .login-brand {
+
+        min-height:
+            330px;
+
+        padding:
+            35px;
+    }
+
+
+    .brand-content h1 {
+
+        font-size:
+            3rem;
+    }
+
+
+    .login-area {
+
+        padding:
+            35px 20px;
+    }
+}
