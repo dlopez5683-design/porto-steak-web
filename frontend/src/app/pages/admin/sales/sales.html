@@ -499,18 +499,64 @@
 
                             <div class="form-group">
 
-                                <label>
-                                    Precio unitario
-                                </label>
+    <label>
+        Precio unitario
+    </label>
 
-                                <input
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    formControlName="unitPrice"
-                                />
 
-                            </div>
+    @if (
+        hasPromotion(i)
+    ) {
+
+        <div class="promotion-applied">
+
+            <span class="normal-price">
+
+                {{
+                    normalUnitPrice(i)
+                        | currency:
+                        'USD'
+                }}
+
+            </span>
+
+
+            <strong>
+
+                {{
+                    item
+                        .get('unitPrice')
+                        ?.value
+                        | currency:
+                        'USD'
+                }}
+
+            </strong>
+
+        </div>
+
+
+        <small class="promotion-badge">
+
+            PROMO ·
+            {{
+                promotionTitle(i)
+            }}
+
+        </small>
+
+    } @else {
+
+        <input
+            type="number"
+            min="0"
+            step="0.01"
+            formControlName="unitPrice"
+        />
+
+    }
+
+</div>
 
 
                             <div class="item-subtotal">

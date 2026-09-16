@@ -34,6 +34,10 @@ import {
 } from '../../../core/services/sale';
 
 import {
+    PromotionService
+} from '../../../core/services/promotion';
+
+import {
     Product
 } from '../../../core/models/product.model';
 
@@ -41,6 +45,10 @@ import {
     Sale,
     SalePayload
 } from '../../../core/models/sale.model';
+
+import {
+    Promotion
+} from '../../../core/models/promotion.model';
 
 
 interface SaleProduct {
@@ -51,6 +59,7 @@ interface SaleProduct {
     stock:
         number;
 }
+
 
 
 @Component({
@@ -66,6 +75,8 @@ interface SaleProduct {
 
     styleUrl: './sales.css'
 })
+
+
 export class Sales
     implements OnInit {
 
@@ -79,6 +90,9 @@ export class Sales
 
     readonly products =
         signal<SaleProduct[]>([]);
+    
+    readonly promotions =
+        signal<Promotion[]>([]);
 
 
     readonly loading =
@@ -253,7 +267,10 @@ export class Sales
             InventoryService,
 
         private saleService:
-            SaleService
+            SaleService,
+        
+        private promotionService:
+        PromotionService
     ) {
 
         this.saleForm
@@ -293,6 +310,8 @@ export class Sales
         void {
 
         this.loadProductsWithStock();
+
+        this.loadPromotions();
 
         this.loadSales();
     }
@@ -355,7 +374,164 @@ export class Sales
             });
     }
 
+    private loadPromotions():
+    void {
 
+    this.promotionService
+        .getPromotions()
+        .subscribe({
+
+            next: response => {
+
+                const activePromotions =
+                    response.promotions
+                        .filter(
+                            promotion =>
+
+                                promotion.active &&
+
+                                promotion.lifecycleStatus ===
+                                'ACTIVE'
+                        );
+
+
+                this.promotions.set(
+                    activePromotions
+                );
+            },
+
+
+            error: error => {
+
+                console.error(
+                    'Error cargando promociones para ventas:',
+                    error
+                );
+
+
+                /*
+                La venta puede seguir funcionando
+                aunque no sea posible consultar
+                las promociones.
+                */
+
+                this.promotions.set([]);
+            }
+        });
+}
+
+private promotionProductId(
+    promotion:
+        Promotion
+): string {
+
+    if (
+        typeof promotion.product ===
+        'string'
+    ) {
+
+        return promotion.product;
+    }
+
+
+    if (
+        promotion.product
+    ) {
+
+        return promotion.product._id;
+    }
+
+
+    return '';
+}
+
+private findPromotionForProduct(
+    productId:
+        string
+): Promotion | null {
+
+    const candidates =
+        this.promotions()
+            .filter(
+                promotion => {
+
+                    if (
+                        promotion.type ===
+                        'COMBO'
+                    ) {
+
+                        return false;
+                    }
+
+
+                    if (
+                        !promotion.active
+                    ) {
+
+                        return false;
+                    }
+
+
+                    if (
+                        promotion.lifecycleStatus !==
+                        'ACTIVE'
+                    ) {
+
+                        return false;
+                    }
+
+
+                    if (
+                        promotion.available ===
+                        false
+                    ) {
+
+                        return false;
+                    }
+
+
+                    return (
+                        this.promotionProductId(
+                            promotion
+                        ) ===
+                        productId
+                    );
+                }
+            );
+
+
+    if (
+        candidates.length === 0
+    ) {
+
+        return null;
+    }
+
+
+    /*
+    Si accidentalmente existen varias
+    promociones vigentes para el mismo
+    producto, aplicamos el menor precio.
+    */
+
+    candidates.sort(
+        (
+            first,
+            second
+        ) =>
+
+            Number(
+                first.promotionalPrice
+            ) -
+
+            Number(
+                second.promotionalPrice
+            )
+    );
+
+
+    return candidates[0];
+}
     loadProductsWithStock():
         void {
 
@@ -533,74 +709,233 @@ export class Sales
         void {
 
         const row =
-            this.fb.group({
+    this.fb.group({
 
-                product: [
-                    '',
-                    Validators.required
-                ],
+        product: [
+            '',
+            Validators.required
+        ],
 
-                quantity: [
-                    1,
-                    [
-                        Validators.required,
-                        Validators.min(0.001)
-                    ]
-                ],
+        quantity: [
+            1,
+            [
+                Validators.required,
+                Validators.min(0.001)
+            ]
+        ],
 
-                unitPrice: [
-                    0,
-                    [
-                        Validators.required,
-                        Validators.min(0)
-                    ]
-                ]
-            });
+        unitPrice: [
+            0,
+            [
+                Validators.required,
+                Validators.min(0)
+            ]
+        ],
+
+        normalUnitPrice: [
+            0
+        ],
+
+        promotionId: [
+            ''
+        ],
+
+        promotionTitle: [
+            ''
+        ]
+    });
 
 
         row.controls
-            .product
-            .valueChanges
-            .subscribe(
-                productId => {
+    .product
+    .valueChanges
+    .subscribe(
+        productId => {
 
-                    if (!productId) {
+            if (
+                !productId
+            ) {
 
-                        return;
+                row.controls
+                    .unitPrice
+                    .setValue(
+                        0,
+                        {
+                            emitEvent:
+                                false
+                        }
+                    );
+
+
+                row.controls
+                    .normalUnitPrice
+                    .setValue(
+                        0,
+                        {
+                            emitEvent:
+                                false
+                        }
+                    );
+
+
+                row.controls
+                    .promotionId
+                    .setValue(
+                        '',
+                        {
+                            emitEvent:
+                                false
+                        }
+                    );
+
+
+                row.controls
+                    .promotionTitle
+                    .setValue(
+                        '',
+                        {
+                            emitEvent:
+                                false
+                        }
+                    );
+
+
+                this.recalculate();
+
+                return;
+            }
+
+
+            const selected =
+                this.products()
+                    .find(
+                        item =>
+                            item.product._id ===
+                            productId
+                    );
+
+
+            if (
+                !selected
+            ) {
+
+                return;
+            }
+
+
+            const normalPrice =
+                Number(
+                    selected.product
+                        .salePrice
+                );
+
+
+            /*
+            Guardamos siempre el precio
+            normal del producto.
+            */
+
+            row.controls
+                .normalUnitPrice
+                .setValue(
+                    normalPrice,
+                    {
+                        emitEvent:
+                            false
                     }
+                );
 
 
-                    const selected =
-                        this.products()
-                            .find(
-                                item =>
-                                    item.product._id ===
-                                    productId
-                            );
+            /*
+            Buscar promoción vigente.
+            */
+
+            const promotion =
+                this.findPromotionForProduct(
+                    productId
+                );
 
 
-                    if (
-                        selected
-                    ) {
+            if (
+                promotion
+            ) {
 
-                        row.controls
-                            .unitPrice
-                            .setValue(
-                                Number(
-                                    selected.product
-                                        .salePrice
-                                ),
-                                {
-                                    emitEvent:
-                                        false
-                                }
-                            );
+                row.controls
+                    .unitPrice
+                    .setValue(
+                        Number(
+                            promotion
+                                .promotionalPrice
+                        ),
+                        {
+                            emitEvent:
+                                false
+                        }
+                    );
 
 
-                        this.recalculate();
-                    }
-                }
-            );
+                row.controls
+                    .promotionId
+                    .setValue(
+                        promotion._id,
+                        {
+                            emitEvent:
+                                false
+                        }
+                    );
+
+
+                row.controls
+                    .promotionTitle
+                    .setValue(
+                        promotion.title,
+                        {
+                            emitEvent:
+                                false
+                        }
+                    );
+
+            } else {
+
+                row.controls
+                    .unitPrice
+                    .setValue(
+                        normalPrice,
+                        {
+                            emitEvent:
+                                false
+                        }
+                    );
+
+
+                row.controls
+                    .promotionId
+                    .setValue(
+                        '',
+                        {
+                            emitEvent:
+                                false
+                        }
+                    );
+
+
+                row.controls
+                    .promotionTitle
+                    .setValue(
+                        '',
+                        {
+                            emitEvent:
+                                false
+                        }
+                    );
+            }
+
+
+            this.recalculate();
+        }
+    );
+
+    
 
 
         row.valueChanges
@@ -748,6 +1083,57 @@ export class Sales
         );
     }
 
+    hasPromotion(
+    index:
+        number
+): boolean {
+
+    const promotionId =
+        String(
+            this.items
+                .at(index)
+                .get('promotionId')
+                ?.value ?? ''
+        );
+
+
+    return (
+        promotionId.length > 0
+    );
+}
+
+
+promotionTitle(
+    index:
+        number
+): string {
+
+    return (
+        String(
+            this.items
+                .at(index)
+                .get('promotionTitle')
+                ?.value ?? ''
+        )
+    );
+}
+
+
+normalUnitPrice(
+    index:
+        number
+): number {
+
+    return (
+        Number(
+            this.items
+                .at(index)
+                .get('normalUnitPrice')
+                ?.value ?? 0
+        )
+    );
+}
+
 
     validateStock():
         boolean {
@@ -860,32 +1246,55 @@ export class Sales
                 undefined,
 
             items:
-                this.items.controls
-                    .map(
-                        control => ({
+    this.items.controls
+        .map(
+            control => ({
 
-                            product:
-                                String(
-                                    control
-                                        .get('product')
-                                        ?.value ?? ''
-                                ),
-
-                            quantity:
-                                Number(
-                                    control
-                                        .get('quantity')
-                                        ?.value ?? 0
-                                ),
-
-                            unitPrice:
-                                Number(
-                                    control
-                                        .get('unitPrice')
-                                        ?.value ?? 0
-                                )
-                        })
+                product:
+                    String(
+                        control
+                            .get('product')
+                            ?.value ?? ''
                     ),
+
+                quantity:
+                    Number(
+                        control
+                            .get('quantity')
+                            ?.value ?? 0
+                    ),
+
+                unitPrice:
+                    Number(
+                        control
+                            .get('unitPrice')
+                            ?.value ?? 0
+                    ),
+
+                promotionId:
+                    String(
+                        control
+                            .get('promotionId')
+                            ?.value ?? ''
+                    ) ||
+                    undefined,
+
+                promotionTitle:
+                    String(
+                        control
+                            .get('promotionTitle')
+                            ?.value ?? ''
+                    ) ||
+                    undefined,
+
+                originalUnitPrice:
+                    Number(
+                        control
+                            .get('normalUnitPrice')
+                            ?.value ?? 0
+                    )
+            })
+        ),
 
             taxes:
                 Number(
@@ -1155,3 +1564,4 @@ export class Sales
         this.successMessage.set('');
     }
 }
+
