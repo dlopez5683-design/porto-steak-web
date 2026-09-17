@@ -1,1567 +1,3250 @@
 import {
-    Component,
-    OnInit,
-    computed,
-    signal
+  Component,
+  OnInit,
+  computed,
+  signal
 } from '@angular/core';
 
 import {
-    CurrencyPipe,
-    DatePipe
+  CurrencyPipe,
+  DatePipe
 } from '@angular/common';
 
 import {
-    FormArray,
-    FormBuilder,
-    ReactiveFormsModule,
-    Validators
+  FormArray,
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators
 } from '@angular/forms';
 
 import {
-    forkJoin
+  forkJoin
 } from 'rxjs';
 
 import {
-    ProductService
+  ProductService
 } from '../../../core/services/product';
 
 import {
-    InventoryService
+  InventoryService
 } from '../../../core/services/inventory';
 
 import {
-    SaleService
+  SaleService
 } from '../../../core/services/sale';
 
 import {
-    PromotionService
+  PromotionService
 } from '../../../core/services/promotion';
 
 import {
-    Product
+  Product
 } from '../../../core/models/product.model';
 
 import {
-    Sale,
-    SalePayload
+  Sale,
+  SalePayload
 } from '../../../core/models/sale.model';
 
 import {
-    Promotion
+  Promotion
 } from '../../../core/models/promotion.model';
 
 
 interface SaleProduct {
-
-    product:
-        Product;
-
-    stock:
-        number;
+  product: Product;
+  stock: number;
 }
 
+
+interface AppliedCombo {
+  key: string;
+  promotionId: string;
+  title: string;
+  quantity: number;
+  normalTotal: number;
+  promotionalTotal: number;
+  savings: number;
+}
 
 
 @Component({
-    selector: 'app-sales',
+  selector: 'app-sales',
 
-    imports: [
-        CurrencyPipe,
-        DatePipe,
-        ReactiveFormsModule
-    ],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    ReactiveFormsModule
+  ],
 
-    templateUrl: './sales.html',
+  templateUrl: './sales.html',
 
-    styleUrl: './sales.css'
+  styleUrl: './sales.css'
 })
+export class Sales implements OnInit {
 
+  private readonly fb =
+    new FormBuilder();
 
-export class Sales
-    implements OnInit {
 
-    private readonly fb =
-        new FormBuilder();
+  /*
+  ============================================================
+  DATOS
+  ============================================================
+  */
 
+  readonly sales =
+    signal<Sale[]>([]);
 
-    readonly sales =
-        signal<Sale[]>([]);
+  readonly products =
+    signal<SaleProduct[]>([]);
 
+  readonly promotions =
+    signal<Promotion[]>([]);
 
-    readonly products =
-        signal<SaleProduct[]>([]);
-    
-    readonly promotions =
-        signal<Promotion[]>([]);
+  readonly appliedCombos =
+    signal<AppliedCombo[]>([]);
 
 
-    readonly loading =
-        signal(true);
+  /*
+  ============================================================
+  COMBOS
+  ============================================================
+  */
 
+  readonly selectedComboId =
+    signal('');
 
-    readonly supportLoading =
-        signal(true);
+  readonly comboQuantity =
+    signal(1);
 
 
-    readonly saving =
-        signal(false);
+  readonly comboPromotions =
+    computed(
+      () =>
+        this.promotions()
+          .filter(
+            promotion =>
 
+              promotion.type === 'COMBO' &&
 
-    readonly formVisible =
-        signal(false);
+              promotion.active &&
 
+              promotion.lifecycleStatus ===
+              'ACTIVE' &&
 
-    readonly errorMessage =
-        signal('');
+              promotion.available !== false
+          )
+    );
 
 
-    readonly successMessage =
-        signal('');
+  /*
+  ============================================================
+  ESTADOS
+  ============================================================
+  */
 
+  readonly loading =
+    signal(true);
 
-    readonly search =
-        signal('');
+  readonly supportLoading =
+    signal(true);
 
+  readonly saving =
+    signal(false);
 
-    readonly statusFilter =
-        signal('');
+  readonly formVisible =
+    signal(false);
 
+  readonly errorMessage =
+    signal('');
 
-    readonly subtotal =
-        signal(0);
+  readonly successMessage =
+    signal('');
 
+  readonly search =
+    signal('');
 
-    readonly taxesValue =
-        signal(0);
+  readonly statusFilter =
+    signal('');
 
 
-    readonly discountValue =
-        signal(0);
+  /*
+  ============================================================
+  TOTALES
+  ============================================================
+  */
 
+  readonly subtotal =
+    signal(0);
 
-    readonly total =
-        computed(
-            () =>
-                Math.max(
-                    0,
+  readonly taxesValue =
+    signal(0);
 
-                    this.subtotal() +
-                    this.taxesValue() -
-                    this.discountValue()
-                )
-        );
-
-
-    readonly filteredSales =
-        computed(
-            () => {
-
-                const term =
-                    this.search()
-                        .trim()
-                        .toLowerCase();
-
-
-                if (!term) {
-
-                    return this.sales();
-                }
-
-
-                return this.sales()
-                    .filter(
-                        sale => {
-
-                            const number =
-                                sale.saleNumber ||
-                                '';
-
-                            const customer =
-                                sale.customerName ||
-                                '';
-
-                            const identification =
-                                sale.customerIdentification ||
-                                '';
-
-
-                            return (
-
-                                number
-                                    .toLowerCase()
-                                    .includes(term)
-
-                                ||
-
-                                customer
-                                    .toLowerCase()
-                                    .includes(term)
-
-                                ||
-
-                                identification
-                                    .toLowerCase()
-                                    .includes(term)
-                            );
-                        }
-                    );
-            }
-        );
-
-
-    readonly saleForm =
-        this.fb.group({
-
-            customerName: [
-                ''
-            ],
-
-            customerIdentification: [
-                ''
-            ],
-
-            customerPhone: [
-                ''
-            ],
-
-            saleDate: [
-                this.today(),
-                Validators.required
-            ],
-
-            taxes: [
-                0,
-                [
-                    Validators.required,
-                    Validators.min(0)
-                ]
-            ],
-
-            discount: [
-                0,
-                [
-                    Validators.required,
-                    Validators.min(0)
-                ]
-            ],
-
-            paymentMethod: [
-                'CASH',
-                Validators.required
-            ],
-
-            notes: [
-                ''
-            ],
-
-            items:
-                this.fb.array([])
-        });
-
-
-    constructor(
-        private productService:
-            ProductService,
-
-        private inventoryService:
-            InventoryService,
-
-        private saleService:
-            SaleService,
-        
-        private promotionService:
-        PromotionService
-    ) {
-
-        this.saleForm
-            .controls
-            .taxes
-            .valueChanges
-            .subscribe(
-                value => {
-
-                    this.taxesValue.set(
-                        Number(
-                            value || 0
-                        )
-                    );
-                }
-            );
-
-
-        this.saleForm
-            .controls
-            .discount
-            .valueChanges
-            .subscribe(
-                value => {
-
-                    this.discountValue.set(
-                        Number(
-                            value || 0
-                        )
-                    );
-                }
-            );
-    }
-
-
-    ngOnInit():
-        void {
-
-        this.loadProductsWithStock();
-
-        this.loadPromotions();
-
-        this.loadSales();
-    }
-
-
-    get items():
-        FormArray {
-
-        return this.saleForm
-            .controls
-            .items as FormArray;
-    }
-
-
-    loadSales():
-        void {
-
-        this.loading.set(
-            true
-        );
-
-
-        this.saleService
-            .getSales(
-                this.statusFilter() ||
-                undefined
+  readonly discountValue =
+    signal(0);
+
+
+  readonly comboDiscount =
+    computed(
+      () =>
+        this.roundMoney(
+          this.appliedCombos()
+            .reduce(
+              (
+                total,
+                combo
+              ) =>
+                total +
+                combo.savings,
+
+              0
             )
-            .subscribe({
-
-                next: response => {
-
-                    this.sales.set(
-                        response.sales
-                    );
+        )
+    );
 
 
-                    this.loading.set(
-                        false
-                    );
-                },
+  readonly totalDiscount =
+    computed(
+      () =>
+        this.roundMoney(
+          this.discountValue() +
+          this.comboDiscount()
+        )
+    );
 
 
-                error: error => {
+  readonly total =
+    computed(
+      () =>
+        Math.max(
+          0,
 
-                    console.error(
-                        'Error cargando ventas:',
-                        error
-                    );
+          this.roundMoney(
+            this.subtotal() +
+            this.taxesValue() -
+            this.totalDiscount()
+          )
+        )
+    );
 
 
-                    this.errorMessage.set(
-                        'No fue posible cargar las ventas.'
-                    );
+  /*
+  ============================================================
+  FILTRO
+  ============================================================
+  */
+
+  readonly filteredSales =
+    computed(
+      () => {
+
+        const term =
+          this.search()
+            .trim()
+            .toLowerCase();
 
 
-                    this.loading.set(
-                        false
-                    );
-                }
-            });
-    }
+        if (
+          !term
+        ) {
 
-    private loadPromotions():
+          return this.sales();
+        }
+
+
+        return this.sales()
+          .filter(
+            sale => {
+
+              const number =
+                sale.saleNumber || '';
+
+              const customer =
+                sale.customerName || '';
+
+              const identification =
+                sale.customerIdentification || '';
+
+
+              return (
+                number
+                  .toLowerCase()
+                  .includes(term)
+
+                ||
+
+                customer
+                  .toLowerCase()
+                  .includes(term)
+
+                ||
+
+                identification
+                  .toLowerCase()
+                  .includes(term)
+              );
+            }
+          );
+      }
+    );
+
+
+  /*
+  ============================================================
+  FORMULARIO
+  ============================================================
+  */
+
+  readonly saleForm =
+    this.fb.group({
+
+      customerName: [
+        ''
+      ],
+
+      customerIdentification: [
+        ''
+      ],
+
+      customerPhone: [
+        ''
+      ],
+
+      saleDate: [
+        this.today(),
+        Validators.required
+      ],
+
+      taxes: [
+        0,
+        [
+          Validators.required,
+          Validators.min(0)
+        ]
+      ],
+
+      discount: [
+        0,
+        [
+          Validators.required,
+          Validators.min(0)
+        ]
+      ],
+
+      paymentMethod: [
+        'CASH',
+        Validators.required
+      ],
+
+      notes: [
+        ''
+      ],
+
+      items:
+        this.fb.array([])
+    });
+
+
+  /*
+  ============================================================
+  CONSTRUCTOR
+  ============================================================
+  */
+
+  constructor(
+    private productService:
+      ProductService,
+
+    private inventoryService:
+      InventoryService,
+
+    private saleService:
+      SaleService,
+
+    private promotionService:
+      PromotionService
+  ) {
+
+    this.saleForm
+      .controls
+      .taxes
+      .valueChanges
+      .subscribe(
+        value => {
+
+          this.taxesValue.set(
+            Number(
+              value || 0
+            )
+          );
+        }
+      );
+
+
+    this.saleForm
+      .controls
+      .discount
+      .valueChanges
+      .subscribe(
+        value => {
+
+          this.discountValue.set(
+            Number(
+              value || 0
+            )
+          );
+        }
+      );
+  }
+
+
+  /*
+  ============================================================
+  INICIO
+  ============================================================
+  */
+
+  ngOnInit():
+    void {
+
+    this.loadProductsWithStock();
+
+    this.loadPromotions();
+
+    this.loadSales();
+  }
+
+
+  /*
+  ============================================================
+  FORM ARRAY
+  ============================================================
+  */
+
+  get items():
+    FormArray {
+
+    return (
+      this.saleForm
+        .controls
+        .items
+    );
+  }
+
+
+  /*
+  ============================================================
+  CARGAR VENTAS
+  ============================================================
+  */
+
+  loadSales():
+    void {
+
+    this.loading.set(
+      true
+    );
+
+
+    this.saleService
+      .getSales(
+        this.statusFilter() ||
+        undefined
+      )
+      .subscribe({
+
+        next: response => {
+
+          this.sales.set(
+            response.sales
+          );
+
+
+          this.loading.set(
+            false
+          );
+        },
+
+
+        error: error => {
+
+          console.error(
+            'Error cargando ventas:',
+            error
+          );
+
+
+          this.errorMessage.set(
+            'No fue posible cargar las ventas.'
+          );
+
+
+          this.loading.set(
+            false
+          );
+        }
+      });
+  }
+
+
+  /*
+  ============================================================
+  PROMOCIONES
+  ============================================================
+  */
+
+  private loadPromotions():
     void {
 
     this.promotionService
-        .getPromotions()
-        .subscribe({
+      .getPromotions()
+      .subscribe({
 
-            next: response => {
+        next: response => {
 
-                const activePromotions =
-                    response.promotions
-                        .filter(
-                            promotion =>
+          const activePromotions =
+            response.promotions
+              .filter(
+                promotion =>
 
-                                promotion.active &&
+                  promotion.active &&
 
-                                promotion.lifecycleStatus ===
-                                'ACTIVE'
-                        );
-
-
-                this.promotions.set(
-                    activePromotions
-                );
-            },
+                  promotion.lifecycleStatus ===
+                  'ACTIVE'
+              );
 
 
-            error: error => {
-
-                console.error(
-                    'Error cargando promociones para ventas:',
-                    error
-                );
+          this.promotions.set(
+            activePromotions
+          );
+        },
 
 
-                /*
-                La venta puede seguir funcionando
-                aunque no sea posible consultar
-                las promociones.
-                */
+        error: error => {
 
-                this.promotions.set([]);
-            }
-        });
-}
+          console.error(
+            'Error cargando promociones para ventas:',
+            error
+          );
 
-private promotionProductId(
+
+          this.promotions.set([]);
+        }
+      });
+  }
+
+
+  private promotionProductId(
     promotion:
-        Promotion
-): string {
+      Promotion
+  ): string {
 
     if (
-        typeof promotion.product ===
-        'string'
+      typeof promotion.product ===
+      'string'
     ) {
 
-        return promotion.product;
+      return promotion.product;
     }
 
 
     if (
-        promotion.product
+      promotion.product
     ) {
 
-        return promotion.product._id;
+      return promotion.product._id;
     }
 
 
     return '';
-}
+  }
 
-private findPromotionForProduct(
+
+  private findPromotionForProduct(
     productId:
-        string
-): Promotion | null {
+      string
+  ): Promotion | null {
 
     const candidates =
-        this.promotions()
-            .filter(
-                promotion => {
+      this.promotions()
+        .filter(
+          promotion => {
 
-                    if (
-                        promotion.type ===
-                        'COMBO'
-                    ) {
+            if (
+              promotion.type ===
+              'COMBO'
+            ) {
 
-                        return false;
-                    }
-
-
-                    if (
-                        !promotion.active
-                    ) {
-
-                        return false;
-                    }
+              return false;
+            }
 
 
-                    if (
-                        promotion.lifecycleStatus !==
-                        'ACTIVE'
-                    ) {
+            if (
+              !promotion.active
+            ) {
 
-                        return false;
-                    }
-
-
-                    if (
-                        promotion.available ===
-                        false
-                    ) {
-
-                        return false;
-                    }
+              return false;
+            }
 
 
-                    return (
-                        this.promotionProductId(
-                            promotion
-                        ) ===
-                        productId
-                    );
-                }
+            if (
+              promotion.lifecycleStatus !==
+              'ACTIVE'
+            ) {
+
+              return false;
+            }
+
+
+            if (
+              promotion.available ===
+              false
+            ) {
+
+              return false;
+            }
+
+
+            return (
+              this.promotionProductId(
+                promotion
+              ) ===
+              productId
             );
+          }
+        );
 
 
     if (
-        candidates.length === 0
+      candidates.length === 0
     ) {
 
-        return null;
+      return null;
     }
 
 
     /*
-    Si accidentalmente existen varias
-    promociones vigentes para el mismo
-    producto, aplicamos el menor precio.
+    Si existen varias promociones
+    vigentes para un producto,
+    utilizar el menor precio.
     */
 
     candidates.sort(
-        (
-            first,
-            second
-        ) =>
+      (
+        first,
+        second
+      ) =>
 
-            Number(
-                first.promotionalPrice
-            ) -
+        Number(
+          first.promotionalPrice
+        ) -
 
-            Number(
-                second.promotionalPrice
-            )
+        Number(
+          second.promotionalPrice
+        )
     );
 
 
     return candidates[0];
-}
-    loadProductsWithStock():
-        void {
-
-        this.supportLoading.set(
-            true
-        );
+  }
 
 
-        this.productService
-            .getProducts()
+  /*
+  ============================================================
+  PRODUCTOS Y STOCK
+  ============================================================
+  */
+
+  loadProductsWithStock():
+    void {
+
+    this.supportLoading.set(
+      true
+    );
+
+
+    this.productService
+      .getProducts()
+      .subscribe({
+
+        next: response => {
+
+          const active =
+            response.products
+              .filter(
+                product =>
+                  product.active
+              );
+
+
+          if (
+            active.length === 0
+          ) {
+
+            this.products.set([]);
+
+            this.supportLoading.set(
+              false
+            );
+
+            return;
+          }
+
+
+          const requests =
+            active.map(
+              product =>
+                this.inventoryService
+                  .getStock(
+                    product._id
+                  )
+            );
+
+
+          forkJoin(
+            requests
+          )
             .subscribe({
 
-                next: response => {
+              next: stocks => {
 
-                    const active =
-                        response.products
-                            .filter(
-                                product =>
-                                    product.active
-                            );
+                this.products.set(
 
+                  active.map(
+                    (
+                      product,
+                      index
+                    ) => ({
 
-                    if (
-                        active.length === 0
-                    ) {
+                      product,
 
-                        this.products.set([]);
-
-                        this.supportLoading.set(
-                            false
-                        );
-
-                        return;
-                    }
+                      stock:
+                        Number(
+                          stocks[index]
+                            ?.stock ?? 0
+                        )
+                    })
+                  )
+                );
 
 
-                    const requests =
-                        active.map(
-                            product =>
-                                this.inventoryService
-                                    .getStock(
-                                        product._id
-                                    )
-                        );
+                this.supportLoading.set(
+                  false
+                );
+              },
 
 
-                    forkJoin(
-                        requests
-                    )
-                    .subscribe({
+              error: error => {
 
-                        next: stocks => {
-
-                            this.products.set(
-
-                                active.map(
-                                    (
-                                        product,
-                                        index
-                                    ) => ({
-
-                                        product,
-
-                                        stock:
-                                            Number(
-                                                stocks[index]
-                                                    ?.stock ?? 0
-                                            )
-                                    })
-                                )
-                            );
+                console.error(
+                  'Error consultando inventario:',
+                  error
+                );
 
 
-                            this.supportLoading.set(
-                                false
-                            );
-                        },
-
-
-                        error: error => {
-
-                            console.error(
-                                'Error consultando inventario:',
-                                error
-                            );
-
-
-                            this.supportLoading.set(
-                                false
-                            );
-                        }
-                    });
-                },
-
-
-                error: error => {
-
-                    console.error(
-                        'Error cargando productos:',
-                        error
-                    );
-
-
-                    this.supportLoading.set(
-                        false
-                    );
-                }
+                this.supportLoading.set(
+                  false
+                );
+              }
             });
-    }
+        },
 
 
-    openCreate():
-        void {
+        error: error => {
 
-        this.clearMessages();
-
-
-        this.saleForm.reset({
-
-            customerName:
-                '',
-
-            customerIdentification:
-                '',
-
-            customerPhone:
-                '',
-
-            saleDate:
-                this.today(),
-
-            taxes:
-                0,
-
-            discount:
-                0,
-
-            paymentMethod:
-                'CASH',
-
-            notes:
-                ''
-        });
+          console.error(
+            'Error cargando productos:',
+            error
+          );
 
 
-        this.items.clear();
-
-
-        this.subtotal.set(0);
-
-        this.taxesValue.set(0);
-
-        this.discountValue.set(0);
-
-
-        this.addItem();
-
-
-        this.formVisible.set(
-            true
-        );
-    }
-
-
-    closeForm():
-        void {
-
-        this.formVisible.set(
+          this.supportLoading.set(
             false
-        );
-    }
+          );
+        }
+      });
+  }
 
 
-    addItem():
-        void {
+  /*
+  ============================================================
+  NUEVA VENTA
+  ============================================================
+  */
 
-        const row =
-    this.fb.group({
+  openCreate():
+    void {
 
-        product: [
-            '',
-            Validators.required
-        ],
+    this.clearMessages();
 
-        quantity: [
-            1,
-            [
-                Validators.required,
-                Validators.min(0.001)
-            ]
-        ],
 
-        unitPrice: [
-            0,
-            [
-                Validators.required,
-                Validators.min(0)
-            ]
-        ],
+    this.saleForm.reset({
 
-        normalUnitPrice: [
-            0
-        ],
+      customerName:
+        '',
 
-        promotionId: [
-            ''
-        ],
+      customerIdentification:
+        '',
 
-        promotionTitle: [
-            ''
-        ]
+      customerPhone:
+        '',
+
+      saleDate:
+        this.today(),
+
+      taxes:
+        0,
+
+      discount:
+        0,
+
+      paymentMethod:
+        'CASH',
+
+      notes:
+        ''
     });
 
 
-        row.controls
-    .product
-    .valueChanges
-    .subscribe(
+    this.items.clear();
+
+
+    this.subtotal.set(
+      0
+    );
+
+    this.taxesValue.set(
+      0
+    );
+
+    this.discountValue.set(
+      0
+    );
+
+
+    this.appliedCombos.set([]);
+
+    this.selectedComboId.set('');
+
+    this.comboQuantity.set(1);
+
+
+    /*
+    Siempre empieza con una línea
+    normal y completamente editable.
+    */
+
+    this.addItem();
+
+
+    this.formVisible.set(
+      true
+    );
+  }
+
+
+  closeForm():
+    void {
+
+    this.formVisible.set(
+      false
+    );
+  }
+
+
+  /*
+  ============================================================
+  SELECTOR COMBO
+  ============================================================
+  */
+
+  updateComboSelection(
+    event:
+      Event
+  ): void {
+
+    const target =
+      event.target;
+
+
+    if (
+      !(target instanceof HTMLSelectElement)
+    ) {
+
+      return;
+    }
+
+
+    this.selectedComboId.set(
+      target.value
+    );
+  }
+
+
+  updateComboQuantity(
+    event:
+      Event
+  ): void {
+
+    const target =
+      event.target;
+
+
+    if (
+      !(target instanceof HTMLInputElement)
+    ) {
+
+      return;
+    }
+
+
+    const quantity =
+      Math.max(
+        1,
+
+        Math.floor(
+          Number(
+            target.value || 1
+          )
+        )
+      );
+
+
+    this.comboQuantity.set(
+      quantity
+    );
+  }
+
+
+  selectedCombo():
+    Promotion | null {
+
+    const id =
+      this.selectedComboId();
+
+
+    if (
+      !id
+    ) {
+
+      return null;
+    }
+
+
+    return (
+
+      this.comboPromotions()
+        .find(
+          promotion =>
+            promotion._id === id
+        )
+
+      ?? null
+    );
+  }
+
+
+  /*
+  Precio normal actual del combo,
+  utilizando los precios actuales
+  de los productos.
+  */
+
+  selectedComboNormalTotal():
+    number {
+
+    const promotion =
+      this.selectedCombo();
+
+
+    if (
+      !promotion
+    ) {
+
+      return 0;
+    }
+
+
+    let total =
+      0;
+
+
+    for (
+      const comboItem
+      of promotion.items || []
+    ) {
+
+      const productId =
+
+        typeof comboItem.product ===
+        'string'
+
+          ? comboItem.product
+
+          : comboItem.product
+            ?._id || '';
+
+
+      const product =
+        this.products()
+          .find(
+            row =>
+              row.product._id ===
+              productId
+          );
+
+
+      if (
+        product
+      ) {
+
+        total +=
+
+          Number(
+            product.product.salePrice
+          )
+
+          *
+
+          Number(
+            comboItem.quantity || 0
+          )
+
+          *
+
+          this.comboQuantity();
+      }
+    }
+
+
+    return (
+      this.roundMoney(
+        total
+      )
+    );
+  }
+
+
+  selectedComboPromotionalTotal():
+    number {
+
+    const promotion =
+      this.selectedCombo();
+
+
+    if (
+      !promotion
+    ) {
+
+      return 0;
+    }
+
+
+    return (
+      this.roundMoney(
+
+        Number(
+          promotion.promotionalPrice ||
+          0
+        )
+
+        *
+
+        this.comboQuantity()
+      )
+    );
+  }
+
+
+  /*
+  ============================================================
+  APLICAR COMBO
+  ============================================================
+  */
+
+  applyCombo():
+  void {
+
+  this.clearMessages();
+
+
+  const promotion =
+    this.selectedCombo();
+
+
+  if (
+    !promotion
+  ) {
+
+    this.errorMessage.set(
+      'Selecciona un combo.'
+    );
+
+    return;
+  }
+
+
+  const comboQuantity =
+    this.comboQuantity();
+
+
+  if (
+    comboQuantity <= 0
+  ) {
+
+    this.errorMessage.set(
+      'La cantidad del combo debe ser mayor que 0.'
+    );
+
+    return;
+  }
+
+
+  if (
+    !promotion.items ||
+    promotion.items.length < 2
+  ) {
+
+    this.errorMessage.set(
+      'El combo seleccionado no contiene productos válidos.'
+    );
+
+    return;
+  }
+
+
+  /*
+  ============================================================
+  CANTIDADES YA SOLICITADAS
+
+  Aquí NO prohibimos que Ribeye o Picaña
+  ya estén en la venta.
+
+  Solamente necesitamos conocer cuánto
+  se está solicitando para comprobar stock.
+  ============================================================
+  */
+
+  const requested =
+    new Map<
+      string,
+      number
+    >();
+
+
+  for (
+    const control
+    of this.items.controls
+  ) {
+
+    const productId =
+      String(
+        control
+          .get('product')
+          ?.value ?? ''
+      );
+
+
+    const quantity =
+      Number(
+        control
+          .get('quantity')
+          ?.value ?? 0
+      );
+
+
+    if (
+      productId &&
+      quantity > 0
+    ) {
+
+      requested.set(
+
+        productId,
+
+        (
+          requested.get(
+            productId
+          ) || 0
+        )
+
+        +
+
+        quantity
+      );
+    }
+  }
+
+
+  /*
+  ============================================================
+  PREPARAR PRODUCTOS DEL COMBO
+  ============================================================
+  */
+
+  const preparedItems:
+    {
+      product:
+        SaleProduct;
+
+      quantity:
+        number;
+    }[] = [];
+
+
+  const comboProductIds =
+    new Set<string>();
+
+
+  for (
+    const comboItem
+    of promotion.items
+  ) {
+
+    const productId =
+
+      typeof comboItem.product ===
+      'string'
+
+        ? comboItem.product
+
+        : comboItem.product
+          ?._id || '';
+
+
+    if (
+      !productId
+    ) {
+
+      this.errorMessage.set(
+        'Uno de los productos del combo no es válido.'
+      );
+
+      return;
+    }
+
+
+    /*
+    El propio combo no debe contener
+    el mismo producto dos veces.
+    */
+
+    if (
+      comboProductIds.has(
+        productId
+      )
+    ) {
+
+      this.errorMessage.set(
+        'El combo contiene un producto repetido.'
+      );
+
+      return;
+    }
+
+
+    comboProductIds.add(
+      productId
+    );
+
+
+    const product =
+      this.products()
+        .find(
+          item =>
+            item.product._id ===
+            productId
+        );
+
+
+    if (
+      !product
+    ) {
+
+      this.errorMessage.set(
+        'Uno de los productos del combo ya no está disponible.'
+      );
+
+      return;
+    }
+
+
+    const requiredQuantity =
+
+      Number(
+        comboItem.quantity
+      )
+
+      *
+
+      comboQuantity;
+
+
+    if (
+      requiredQuantity <= 0
+    ) {
+
+      this.errorMessage.set(
+        `La cantidad de ${product.product.name} dentro del combo no es válida.`
+      );
+
+      return;
+    }
+
+
+    /*
+    IMPORTANTE:
+
+    Sumamos lo que ya estaba pedido +
+    lo que agrega el combo.
+
+    Ejemplo:
+    Ribeye individual = 1
+    Ribeye del combo  = 1
+    Total solicitado  = 2
+    */
+
+    const alreadyRequested =
+      requested.get(
+        productId
+      ) || 0;
+
+
+    const totalRequested =
+      alreadyRequested +
+      requiredQuantity;
+
+
+    if (
+      totalRequested >
+      product.stock
+    ) {
+
+      this.errorMessage.set(
+
+        `Stock insuficiente para ${product.product.name}. ` +
+        `La venta requiere en total ${totalRequested} ${product.product.unit} ` +
+        `y existen ${product.stock} ${product.product.unit}.`
+      );
+
+      return;
+    }
+
+
+    /*
+    Actualizar mapa para que también
+    funcione si agregamos más combos.
+    */
+
+    requested.set(
+      productId,
+      totalRequested
+    );
+
+
+    preparedItems.push({
+
+      product,
+
+      quantity:
+        requiredQuantity
+    });
+  }
+
+
+  /*
+  ============================================================
+  PRECIO NORMAL ACTUAL
+  ============================================================
+  */
+
+  const normalTotal =
+    this.roundMoney(
+
+      preparedItems.reduce(
+        (
+          total,
+          item
+        ) =>
+
+          total +
+
+          (
+            Number(
+              item.product.product
+                .salePrice
+            )
+
+            *
+
+            item.quantity
+          ),
+
+        0
+      )
+    );
+
+
+  /*
+  ============================================================
+  PRECIO PROMOCIONAL
+  ============================================================
+  */
+
+  const promotionalTotal =
+    this.roundMoney(
+
+      Number(
+        promotion.promotionalPrice ||
+        0
+      )
+
+      *
+
+      comboQuantity
+    );
+
+
+  if (
+    promotionalTotal <= 0
+  ) {
+
+    this.errorMessage.set(
+      'El precio promocional del combo no es válido.'
+    );
+
+    return;
+  }
+
+
+  if (
+    promotionalTotal >=
+    normalTotal
+  ) {
+
+    this.errorMessage.set(
+
+      `El combo ya no representa un ahorro con los precios actuales. ` +
+      `Precio normal: ${normalTotal.toFixed(2)} USD.`
+    );
+
+    return;
+  }
+
+
+  /*
+  ============================================================
+  ELIMINAR SOLO FILAS VACÍAS
+
+  Una fila que tenga Ribeye o Picaña
+  NO se elimina.
+  ============================================================
+  */
+
+  for (
+    let index =
+      this.items.length - 1;
+
+    index >= 0;
+
+    index--
+  ) {
+
+    const control =
+      this.items.at(
+        index
+      );
+
+
+    const productId =
+      String(
+        control
+          .get('product')
+          ?.value ?? ''
+      );
+
+
+    const isCombo =
+      control
+        .get('isComboItem')
+        ?.value === true;
+
+
+    if (
+      !isCombo &&
+      !productId
+    ) {
+
+      this.items.removeAt(
+        index
+      );
+    }
+  }
+
+
+  /*
+  ============================================================
+  CREAR COMBO
+  ============================================================
+  */
+
+  const comboKey =
+
+    `combo-${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 8)}`;
+
+
+  for (
+    const item
+    of preparedItems
+  ) {
+
+    this.addComboSaleItem(
+
+      item.product.product,
+
+      item.quantity,
+
+      comboKey,
+
+      promotion
+    );
+  }
+
+
+  const savings =
+    this.roundMoney(
+
+      normalTotal -
+      promotionalTotal
+    );
+
+
+  this.appliedCombos.update(
+    current => [
+
+      ...current,
+
+      {
+
+        key:
+          comboKey,
+
+        promotionId:
+          promotion._id,
+
+        title:
+          promotion.title,
+
+        quantity:
+          comboQuantity,
+
+        normalTotal,
+
+        promotionalTotal,
+
+        savings
+      }
+    ]
+  );
+
+
+  this.selectedComboId.set('');
+
+  this.comboQuantity.set(1);
+
+
+  this.recalculate();
+}
+
+
+  /*
+  ============================================================
+  COMPONENTE DEL COMBO
+  ============================================================
+  */
+
+  private addComboSaleItem(
+    product:
+      Product,
+
+    quantity:
+      number,
+
+    comboKey:
+      string,
+
+    promotion:
+      Promotion
+  ): void {
+
+    const row =
+      this.fb.group({
+
+        product: [
+          product._id,
+          Validators.required
+        ],
+
+        quantity: [
+          quantity,
+          [
+            Validators.required,
+            Validators.min(0.001)
+          ]
+        ],
+
+        unitPrice: [
+          Number(
+            product.salePrice
+          ),
+          [
+            Validators.required,
+            Validators.min(0)
+          ]
+        ],
+
+        normalUnitPrice: [
+          Number(
+            product.salePrice
+          )
+        ],
+
+        promotionId: [
+          promotion._id
+        ],
+
+        promotionTitle: [
+          promotion.title
+        ],
+
+        comboKey: [
+          comboKey
+        ],
+
+        isComboItem: [
+          true
+        ]
+      });
+
+
+    /*
+    Solo las líneas generadas por
+    un combo quedan bloqueadas.
+    */
+
+    row.controls
+      .product
+      .disable({
+        emitEvent:
+          false
+      });
+
+
+    row.controls
+      .quantity
+      .disable({
+        emitEvent:
+          false
+      });
+
+
+    row.controls
+      .unitPrice
+      .disable({
+        emitEvent:
+          false
+      });
+
+
+    this.items.push(
+      row
+    );
+
+
+    this.recalculate();
+  }
+
+
+  /*
+  ============================================================
+  PRODUCTO NORMAL
+  ============================================================
+  */
+
+  addItem():
+    void {
+
+    const row =
+      this.fb.group({
+
+        product: [
+          '',
+          Validators.required
+        ],
+
+        quantity: [
+          1,
+          [
+            Validators.required,
+            Validators.min(0.001)
+          ]
+        ],
+
+        unitPrice: [
+          0,
+          [
+            Validators.required,
+            Validators.min(0)
+          ]
+        ],
+
+        normalUnitPrice: [
+          0
+        ],
+
+        promotionId: [
+          ''
+        ],
+
+        promotionTitle: [
+          ''
+        ],
+
+        comboKey: [
+          ''
+        ],
+
+        isComboItem: [
+          false
+        ]
+      });
+
+
+    /*
+    Producto normal:
+    NO deshabilitamos ningún control.
+    */
+
+
+    row.controls
+      .product
+      .valueChanges
+      .subscribe(
         productId => {
 
-            if (
-                !productId
-            ) {
+          /*
+          Primero tratar el valor vacío.
+          */
 
-                row.controls
-                    .unitPrice
-                    .setValue(
-                        0,
-                        {
-                            emitEvent:
-                                false
-                        }
-                    );
+          if (
+            !productId
+          ) {
 
+            this.resetPriceData(
+              row
+            );
 
-                row.controls
-                    .normalUnitPrice
-                    .setValue(
-                        0,
-                        {
-                            emitEvent:
-                                false
-                        }
-                    );
+            this.recalculate();
+
+            return;
+          }
 
 
-                row.controls
-                    .promotionId
-                    .setValue(
-                        '',
-                        {
-                            emitEvent:
-                                false
-                        }
-                    );
+          /*
+          Evitar producto duplicado.
+          */
+
+          /*
+Impedimos repetir dos líneas NORMALES
+del mismo producto.
+
+Pero una línea normal SÍ puede coincidir
+con un producto perteneciente a un combo.
+
+Ejemplo permitido:
+
+Combo Parrillero:
+  Ribeye 1
+  Picaña 1
+
++
+
+Ribeye adicional 1
+*/
+
+const duplicated =
+  this.items.controls
+    .some(
+      control => {
+
+        if (
+          control === row
+        ) {
+
+          return false;
+        }
 
 
-                row.controls
-                    .promotionTitle
-                    .setValue(
-                        '',
-                        {
-                            emitEvent:
-                                false
-                        }
-                    );
+        const otherIsCombo =
+          control
+            .get('isComboItem')
+            ?.value === true;
 
 
-                this.recalculate();
+        /*
+        Si la otra línea pertenece
+        al combo, NO es una duplicación
+        inválida.
+        */
 
-                return;
-            }
+        if (
+          otherIsCombo
+        ) {
 
-
-            const selected =
-                this.products()
-                    .find(
-                        item =>
-                            item.product._id ===
-                            productId
-                    );
-
-
-            if (
-                !selected
-            ) {
-
-                return;
-            }
+          return false;
+        }
 
 
-            const normalPrice =
-                Number(
-                    selected.product
-                        .salePrice
-                );
+        return (
+
+          String(
+            control
+              .get('product')
+              ?.value ?? ''
+          ) ===
+          productId
+        );
+      }
+    );
 
 
-            /*
-            Guardamos siempre el precio
-            normal del producto.
-            */
+          if (
+            duplicated
+          ) {
 
-            row.controls
-                .normalUnitPrice
-                .setValue(
-                    normalPrice,
-                    {
-                        emitEvent:
-                            false
-                    }
-                );
-
-
-            /*
-            Buscar promoción vigente.
-            */
-
-            const promotion =
-                this.findPromotionForProduct(
+            const product =
+              this.products()
+                .find(
+                  item =>
+                    item.product._id ===
                     productId
                 );
 
 
-            if (
-                promotion
-            ) {
+            this.errorMessage.set(
 
-                row.controls
-                    .unitPrice
-                    .setValue(
-                        Number(
-                            promotion
-                                .promotionalPrice
-                        ),
-                        {
-                            emitEvent:
-                                false
-                        }
-                    );
+              `${product?.product.name || 'Este producto'} ya está incluido en la venta.`
+            );
 
 
-                row.controls
-                    .promotionId
-                    .setValue(
-                        promotion._id,
-                        {
-                            emitEvent:
-                                false
-                        }
-                    );
+            row.controls
+              .product
+              .setValue(
+                '',
+                {
+                  emitEvent:
+                    false
+                }
+              );
 
 
-                row.controls
-                    .promotionTitle
-                    .setValue(
-                        promotion.title,
-                        {
-                            emitEvent:
-                                false
-                        }
-                    );
-
-            } else {
-
-                row.controls
-                    .unitPrice
-                    .setValue(
-                        normalPrice,
-                        {
-                            emitEvent:
-                                false
-                        }
-                    );
-
-
-                row.controls
-                    .promotionId
-                    .setValue(
-                        '',
-                        {
-                            emitEvent:
-                                false
-                        }
-                    );
-
-
-                row.controls
-                    .promotionTitle
-                    .setValue(
-                        '',
-                        {
-                            emitEvent:
-                                false
-                        }
-                    );
-            }
+            this.resetPriceData(
+              row
+            );
 
 
             this.recalculate();
-        }
-    );
 
-    
+            return;
+          }
 
 
-        row.valueChanges
-            .subscribe(
-                () => {
+          this.errorMessage.set('');
 
-                    this.recalculate();
-                }
+
+          const selected =
+            this.products()
+              .find(
+                item =>
+                  item.product._id ===
+                  productId
+              );
+
+
+          if (
+            !selected
+          ) {
+
+            return;
+          }
+
+
+          const normalPrice =
+            Number(
+              selected.product.salePrice
             );
 
 
-        this.items.push(
-            row
-        );
+          row.controls
+            .normalUnitPrice
+            .setValue(
+              normalPrice,
+              {
+                emitEvent:
+                  false
+              }
+            );
 
 
-        this.recalculate();
+          const promotion =
+            this.findPromotionForProduct(
+              productId
+            );
+
+
+          if (
+            promotion
+          ) {
+
+            row.controls
+              .unitPrice
+              .setValue(
+                Number(
+                  promotion.promotionalPrice
+                ),
+                {
+                  emitEvent:
+                    false
+                }
+              );
+
+
+            row.controls
+              .promotionId
+              .setValue(
+                promotion._id,
+                {
+                  emitEvent:
+                    false
+                }
+              );
+
+
+            row.controls
+              .promotionTitle
+              .setValue(
+                promotion.title,
+                {
+                  emitEvent:
+                    false
+                }
+              );
+
+          } else {
+
+            row.controls
+              .unitPrice
+              .setValue(
+                normalPrice,
+                {
+                  emitEvent:
+                    false
+                }
+              );
+
+
+            row.controls
+              .promotionId
+              .setValue(
+                '',
+                {
+                  emitEvent:
+                    false
+                }
+              );
+
+
+            row.controls
+              .promotionTitle
+              .setValue(
+                '',
+                {
+                  emitEvent:
+                    false
+                }
+              );
+          }
+
+
+          this.recalculate();
+        }
+      );
+
+
+    row.valueChanges
+      .subscribe(
+        () => {
+
+          this.recalculate();
+        }
+      );
+
+
+    this.items.push(
+      row
+    );
+
+
+    this.recalculate();
+  }
+
+
+  /*
+  Limpiar precio/promoción de una
+  fila normal.
+  */
+
+  private resetPriceData(
+    row:
+      any
+  ): void {
+
+    row.controls
+      .unitPrice
+      .setValue(
+        0,
+        {
+          emitEvent:
+            false
+        }
+      );
+
+
+    row.controls
+      .normalUnitPrice
+      .setValue(
+        0,
+        {
+          emitEvent:
+            false
+        }
+      );
+
+
+    row.controls
+      .promotionId
+      .setValue(
+        '',
+        {
+          emitEvent:
+            false
+        }
+      );
+
+
+    row.controls
+      .promotionTitle
+      .setValue(
+        '',
+        {
+          emitEvent:
+            false
+        }
+      );
+  }
+
+
+  /*
+  ============================================================
+  ELIMINAR PRODUCTO NORMAL
+  ============================================================
+  */
+
+  removeItem(
+    index:
+      number
+  ): void {
+
+    if (
+      this.isComboItem(
+        index
+      )
+    ) {
+
+      return;
     }
 
 
-    removeItem(
-        index:
-            number
-    ): void {
+    /*
+    Si solamente queda una línea normal,
+    en lugar de dejar datos visualmente
+    antiguos, la dejamos totalmente vacía.
+    */
 
-        if (
-            this.items.length <= 1
-        ) {
+    if (
+      this.items.length === 1
+    ) {
 
-            return;
+      const row =
+        this.items.at(
+          index
+        );
+
+
+      row.reset(
+        {
+
+          product:
+            '',
+
+          quantity:
+            1,
+
+          unitPrice:
+            0,
+
+          normalUnitPrice:
+            0,
+
+          promotionId:
+            '',
+
+          promotionTitle:
+            '',
+
+          comboKey:
+            '',
+
+          isComboItem:
+            false
+        },
+        {
+          emitEvent:
+            false
         }
+      );
 
+
+      this.recalculate();
+
+      return;
+    }
+
+
+    this.items.removeAt(
+      index
+    );
+
+
+    /*
+    Si por alguna circunstancia no
+    queda ninguna línea, generar una
+    nueva normal.
+    */
+
+    if (
+      this.items.length === 0
+    ) {
+
+      this.addItem();
+
+      return;
+    }
+
+
+    this.recalculate();
+  }
+
+
+  /*
+  ============================================================
+  COMBO HELPERS
+  ============================================================
+  */
+
+  isComboItem(
+    index:
+      number
+  ): boolean {
+
+    return (
+      this.items
+        .at(index)
+        .get('isComboItem')
+        ?.value ===
+      true
+    );
+  }
+
+
+  comboTitleForItem(
+    index:
+      number
+  ): string {
+
+    return (
+      String(
+        this.items
+          .at(index)
+          .get('promotionTitle')
+          ?.value ?? ''
+      )
+    );
+  }
+
+
+  removeCombo(
+    comboKey:
+      string
+  ): void {
+
+    for (
+      let index =
+        this.items.length - 1;
+
+      index >= 0;
+
+      index--
+    ) {
+
+      const rowComboKey =
+        String(
+          this.items
+            .at(index)
+            .get('comboKey')
+            ?.value ?? ''
+        );
+
+
+      if (
+        rowComboKey ===
+        comboKey
+      ) {
 
         this.items.removeAt(
-            index
+          index
         );
-
-
-        this.recalculate();
+      }
     }
 
 
-    recalculate():
-        void {
-
-        let value =
-            0;
-
-
-        this.items.controls
-            .forEach(
-                control => {
-
-                    const quantity =
-                        Number(
-                            control
-                                .get('quantity')
-                                ?.value ?? 0
-                        );
+    this.appliedCombos.update(
+      current =>
+        current.filter(
+          combo =>
+            combo.key !==
+            comboKey
+        )
+    );
 
 
-                    const unitPrice =
-                        Number(
-                            control
-                                .get('unitPrice')
-                                ?.value ?? 0
-                        );
+    if (
+      this.items.length === 0
+    ) {
 
-
-                    value +=
-                        quantity *
-                        unitPrice;
-                }
-            );
-
-
-        this.subtotal.set(
-
-            Math.round(
-                (
-                    value +
-                    Number.EPSILON
-                ) *
-                100
-            ) /
-            100
-        );
+      this.addItem();
     }
 
 
-    itemSubtotal(
-        index:
-            number
-    ): number {
-
-        const control =
-            this.items.at(
-                index
-            );
+    this.recalculate();
+  }
 
 
-        const quantity =
+  /*
+  ============================================================
+  CÁLCULOS
+  ============================================================
+  */
+
+  recalculate():
+    void {
+
+    let value =
+      0;
+
+
+    this.items.controls
+      .forEach(
+        control => {
+
+          const quantity =
             Number(
-                control
-                    .get('quantity')
-                    ?.value ?? 0
+              control
+                .get('quantity')
+                ?.value ?? 0
             );
 
 
-        const unitPrice =
+          const unitPrice =
             Number(
-                control
-                    .get('unitPrice')
-                    ?.value ?? 0
+              control
+                .get('unitPrice')
+                ?.value ?? 0
             );
 
 
-        return (
-            Math.round(
-                (
-                    quantity *
-                    unitPrice +
-                    Number.EPSILON
-                ) *
-                100
-            ) /
-            100
-        );
-    }
+          value +=
+            quantity *
+            unitPrice;
+        }
+      );
 
 
-    productStock(
-        productId:
-            string
-    ): number {
+    this.subtotal.set(
+      this.roundMoney(
+        value
+      )
+    );
+  }
 
-        return (
-            this.products()
-                .find(
-                    item =>
-                        item.product._id ===
-                        productId
-                )
-                ?.stock ?? 0
-        );
-    }
 
-    hasPromotion(
+  itemSubtotal(
     index:
-        number
-): boolean {
+      number
+  ): number {
+
+    const control =
+      this.items.at(
+        index
+      );
+
+
+    const quantity =
+      Number(
+        control
+          .get('quantity')
+          ?.value ?? 0
+      );
+
+
+    const unitPrice =
+      Number(
+        control
+          .get('unitPrice')
+          ?.value ?? 0
+      );
+
+
+    return (
+      this.roundMoney(
+        quantity *
+        unitPrice
+      )
+    );
+  }
+
+
+  productStock(
+    productId:
+      string
+  ): number {
+
+    return (
+
+      this.products()
+        .find(
+          item =>
+            item.product._id ===
+            productId
+        )
+        ?.stock ?? 0
+    );
+  }
+
+
+  /*
+  ============================================================
+  PROMOCIÓN INDIVIDUAL
+  ============================================================
+  */
+
+  hasPromotion(
+    index:
+      number
+  ): boolean {
 
     const promotionId =
+      String(
+        this.items
+          .at(index)
+          .get('promotionId')
+          ?.value ?? ''
+      );
+
+
+    return (
+      promotionId.length > 0
+    );
+  }
+
+
+  promotionTitle(
+    index:
+      number
+  ): string {
+
+    return (
+      String(
+        this.items
+          .at(index)
+          .get('promotionTitle')
+          ?.value ?? ''
+      )
+    );
+  }
+
+
+  normalUnitPrice(
+    index:
+      number
+  ): number {
+
+    return (
+      Number(
+        this.items
+          .at(index)
+          .get('normalUnitPrice')
+          ?.value ?? 0
+      )
+    );
+  }
+
+
+  /*
+  ============================================================
+  VALIDAR STOCK
+  ============================================================
+  */
+
+  validateStock():
+    boolean {
+
+    const requested =
+      new Map<
+        string,
+        number
+      >();
+
+
+    for (
+      const control
+      of this.items.controls
+    ) {
+
+      const productId =
         String(
-            this.items
-                .at(index)
-                .get('promotionId')
-                ?.value ?? ''
+          control
+            .get('product')
+            ?.value ?? ''
         );
 
 
-    return (
-        promotionId.length > 0
-    );
-}
-
-
-promotionTitle(
-    index:
-        number
-): string {
-
-    return (
-        String(
-            this.items
-                .at(index)
-                .get('promotionTitle')
-                ?.value ?? ''
-        )
-    );
-}
-
-
-normalUnitPrice(
-    index:
-        number
-): number {
-
-    return (
+      const quantity =
         Number(
-            this.items
-                .at(index)
-                .get('normalUnitPrice')
-                ?.value ?? 0
+          control
+            .get('quantity')
+            ?.value ?? 0
+        );
+
+
+      if (
+        !productId
+      ) {
+
+        this.errorMessage.set(
+          'Debes seleccionar todos los productos de la venta.'
+        );
+
+        return false;
+      }
+
+
+      if (
+        quantity <= 0
+      ) {
+
+        this.errorMessage.set(
+          'Todas las cantidades deben ser mayores que 0.'
+        );
+
+        return false;
+      }
+
+
+      requested.set(
+
+        productId,
+
+        (
+          requested.get(
+            productId
+          ) || 0
         )
-    );
-}
 
+        +
 
-    validateStock():
-        boolean {
-
-        for (
-            const control
-            of this.items.controls
-        ) {
-
-            const productId =
-                String(
-                    control
-                        .get('product')
-                        ?.value ?? ''
-                );
-
-
-            const quantity =
-                Number(
-                    control
-                        .get('quantity')
-                        ?.value ?? 0
-                );
-
-
-            const product =
-                this.products()
-                    .find(
-                        item =>
-                            item.product._id ===
-                            productId
-                    );
-
-
-            if (!product) {
-
-                this.errorMessage.set(
-                    'Debes seleccionar un producto válido.'
-                );
-
-                return false;
-            }
-
-
-            if (
-                quantity >
-                product.stock
-            ) {
-
-                this.errorMessage.set(
-
-                    `Stock insuficiente para ${product.product.name}. ` +
-                    `Disponible: ${product.stock} ${product.product.unit}.`
-                );
-
-                return false;
-            }
-        }
-
-
-        return true;
+        quantity
+      );
     }
 
 
-    save():
-        void {
+    for (
+      const [
+        productId,
+        quantity
+      ]
+      of requested.entries()
+    ) {
 
-        this.clearMessages();
+      const product =
+        this.products()
+          .find(
+            item =>
+              item.product._id ===
+              productId
+          );
 
 
-        if (
-            this.saleForm.invalid ||
-            this.items.length === 0
-        ) {
+      if (
+        !product
+      ) {
 
-            this.saleForm
-                .markAllAsTouched();
+        this.errorMessage.set(
+          'Uno de los productos seleccionados no es válido.'
+        );
 
-            return;
+        return false;
+      }
+
+
+      if (
+        quantity >
+        product.stock
+      ) {
+
+        this.errorMessage.set(
+
+          `Stock insuficiente para ${product.product.name}. ` +
+          `Solicitado: ${quantity} ${product.product.unit}. ` +
+          `Disponible: ${product.stock} ${product.product.unit}.`
+        );
+
+        return false;
+      }
+    }
+
+
+    return true;
+  }
+
+  /*
+============================================================
+CONSOLIDAR PRODUCTOS ANTES DE ENVIAR AL BACKEND
+============================================================
+
+Visualmente podemos tener:
+
+Ribeye combo      1 × $12
+Ribeye adicional  1 × $10.20
+
+Pero el backend recibirá UNA sola línea:
+
+Ribeye
+cantidad: 2
+precio unitario equivalente: $11.10
+
+Así respetamos la regla del backend que impide
+productos repetidos y conservamos exactamente
+el valor económico de la venta.
+*/
+
+private buildConsolidatedSaleItems():
+  SalePayload['items'] {
+
+  interface ConsolidatedItem {
+
+    product:
+      string;
+
+    quantity:
+      number;
+
+    amount:
+      number;
+
+    originalAmount:
+      number;
+
+    promotionIds:
+      Set<string>;
+
+    promotionTitles:
+      Set<string>;
+
+    sourceCount:
+      number;
+
+    promotedSourceCount:
+      number;
+  }
+
+
+  const consolidated =
+    new Map<
+      string,
+      ConsolidatedItem
+    >();
+
+
+  for (
+    const control
+    of this.items.controls
+  ) {
+
+    const productId =
+      String(
+        control
+          .get('product')
+          ?.value ?? ''
+      );
+
+
+    const quantity =
+      Number(
+        control
+          .get('quantity')
+          ?.value ?? 0
+      );
+
+
+    const unitPrice =
+      Number(
+        control
+          .get('unitPrice')
+          ?.value ?? 0
+      );
+
+
+    const normalUnitPrice =
+      Number(
+        control
+          .get('normalUnitPrice')
+          ?.value ?? unitPrice
+      );
+
+
+    const promotionId =
+      String(
+        control
+          .get('promotionId')
+          ?.value ?? ''
+      );
+
+
+    const promotionTitle =
+      String(
+        control
+          .get('promotionTitle')
+          ?.value ?? ''
+      );
+
+
+    if (
+      !productId ||
+      quantity <= 0
+    ) {
+
+      continue;
+    }
+
+
+    let entry =
+      consolidated.get(
+        productId
+      );
+
+
+    if (
+      !entry
+    ) {
+
+      entry = {
+
+        product:
+          productId,
+
+        quantity:
+          0,
+
+        amount:
+          0,
+
+        originalAmount:
+          0,
+
+        promotionIds:
+          new Set<string>(),
+
+        promotionTitles:
+          new Set<string>(),
+
+        sourceCount:
+          0,
+
+        promotedSourceCount:
+          0
+      };
+
+
+      consolidated.set(
+        productId,
+        entry
+      );
+    }
+
+
+    entry.quantity +=
+      quantity;
+
+
+    entry.amount +=
+      quantity *
+      unitPrice;
+
+
+    entry.originalAmount +=
+      quantity *
+      normalUnitPrice;
+
+
+    entry.sourceCount +=
+      1;
+
+
+    if (
+      promotionId
+    ) {
+
+      entry.promotionIds.add(
+        promotionId
+      );
+
+
+      entry.promotedSourceCount +=
+        1;
+    }
+
+
+    if (
+      promotionTitle
+    ) {
+
+      entry.promotionTitles.add(
+        promotionTitle
+      );
+    }
+  }
+
+
+  return (
+    Array
+      .from(
+        consolidated.values()
+      )
+
+      .map(
+        entry => {
+
+          /*
+          Precio unitario promedio ponderado.
+
+          Ejemplo:
+          1 Ribeye combo     = $12.00
+          1 Ribeye promo     = $10.20
+
+          Total económico    = $22.20
+          Cantidad           = 2
+          Precio equivalente = $11.10
+          */
+
+          const unitPrice =
+            this.roundPrecision(
+
+              entry.amount /
+              entry.quantity,
+
+              6
+            );
+
+
+          const originalUnitPrice =
+            this.roundPrecision(
+
+              entry.originalAmount /
+              entry.quantity,
+
+              6
+            );
+
+
+          /*
+          Solo conservamos un promotionId
+          si TODAS las líneas consolidadas
+          pertenecían exactamente a la
+          misma promoción.
+
+          Si se mezclan combo + promoción
+          individual, no atribuimos toda la
+          línea a una sola promoción.
+          */
+
+          const onePromotionOnly =
+
+            entry.promotionIds.size === 1 &&
+
+            entry.promotedSourceCount ===
+            entry.sourceCount;
+
+
+          const promotionId =
+
+            onePromotionOnly
+
+              ? Array
+                .from(
+                  entry.promotionIds
+                )[0]
+
+              : undefined;
+
+
+          const promotionTitle =
+
+            onePromotionOnly &&
+
+            entry.promotionTitles.size === 1
+
+              ? Array
+                .from(
+                  entry.promotionTitles
+                )[0]
+
+              : undefined;
+
+
+          return {
+
+            product:
+              entry.product,
+
+            quantity:
+              this.roundPrecision(
+                entry.quantity,
+                6
+              ),
+
+            unitPrice,
+
+            promotionId,
+
+            promotionTitle,
+
+            originalUnitPrice
+          };
         }
+      )
+  );
+}
 
 
-        if (
-            !this.validateStock()
-        ) {
+  /*
+  ============================================================
+  GUARDAR
+  ============================================================
+  */
 
-            return;
-        }
+  save():
+    void {
+
+    this.clearMessages();
 
 
-        const value =
-            this.saleForm
-                .getRawValue();
+    if (
+      this.saleForm.invalid ||
+      this.items.length === 0
+    ) {
+
+      this.saleForm
+        .markAllAsTouched();
+
+      return;
+    }
 
 
-        const payload:
-            SalePayload = {
+    if (
+      !this.validateStock()
+    ) {
 
-            customerName:
-                value.customerName || '',
+      return;
+    }
 
-            customerIdentification:
-                value.customerIdentification || '',
 
-            customerPhone:
-                value.customerPhone || '',
+    const value =
+      this.saleForm
+        .getRawValue();
 
-            saleDate:
-                value.saleDate ||
-                undefined,
+    const consolidatedItems =
+  this.buildConsolidatedSaleItems();
 
-            items:
-    this.items.controls
-        .map(
-            control => ({
 
-                product:
-                    String(
-                        control
-                            .get('product')
-                            ?.value ?? ''
-                    ),
+    const payload:
+      SalePayload = {
 
-                quantity:
-                    Number(
-                        control
-                            .get('quantity')
-                            ?.value ?? 0
-                    ),
+      customerName:
+        value.customerName || '',
 
-                unitPrice:
-                    Number(
-                        control
-                            .get('unitPrice')
-                            ?.value ?? 0
-                    ),
+      customerIdentification:
+        value.customerIdentification || '',
 
-                promotionId:
-                    String(
-                        control
-                            .get('promotionId')
-                            ?.value ?? ''
-                    ) ||
-                    undefined,
+      customerPhone:
+        value.customerPhone || '',
 
-                promotionTitle:
-                    String(
-                        control
-                            .get('promotionTitle')
-                            ?.value ?? ''
-                    ) ||
-                    undefined,
+      saleDate:
+        value.saleDate ||
+        undefined,
 
-                originalUnitPrice:
-                    Number(
-                        control
-                            .get('normalUnitPrice')
-                            ?.value ?? 0
-                    )
-            })
+      items:
+  consolidatedItems,
+
+      taxes:
+        Number(
+          value.taxes || 0
         ),
 
-            taxes:
-                Number(
-                    value.taxes ||
-                    0
-                ),
+      discount:
+        this.totalDiscount(),
 
-            discount:
-                Number(
-                    value.discount ||
-                    0
-                ),
+      paymentMethod:
+        value.paymentMethod ||
+        'CASH',
 
-            paymentMethod:
-                value.paymentMethod ||
-                'CASH',
-
-            notes:
-                value.notes ||
-                ''
-        };
+      notes:
+        value.notes || ''
+    };
 
 
-        this.saving.set(
-            true
-        );
+    this.saving.set(
+      true
+    );
 
 
-        this.saleService
-            .createSale(
-                payload
-            )
-            .subscribe({
+    this.saleService
+      .createSale(
+        payload
+      )
+      .subscribe({
 
-                next: () => {
+        next: () => {
 
-                    this.saving.set(
-                        false
-                    );
-
-
-                    this.successMessage.set(
-                        'Venta registrada correctamente.'
-                    );
+          this.saving.set(
+            false
+          );
 
 
-                    this.closeForm();
+          this.successMessage.set(
+            'Venta registrada correctamente.'
+          );
 
 
-                    this.loadSales();
-
-                    this.loadProductsWithStock();
-                },
+          this.closeForm();
 
 
-                error: error => {
+          this.loadSales();
 
-                    console.error(
-                        'Error registrando venta:',
-                        error
-                    );
+          this.loadProductsWithStock();
+        },
 
 
-                    this.saving.set(
-                        false
-                    );
+        error: error => {
+
+          console.error(
+            'Error registrando venta:',
+            error
+          );
 
 
-                    this.errorMessage.set(
+          this.saving.set(
+            false
+          );
 
-                        error.error
-                            ?.message ||
 
-                        'No fue posible registrar la venta.'
-                    );
-                }
-            });
+          this.errorMessage.set(
+
+            error.error
+              ?.message ||
+
+            'No fue posible registrar la venta.'
+          );
+        }
+      });
+  }
+
+
+  /*
+  ============================================================
+  ANULAR
+  ============================================================
+  */
+
+  cancelSale(
+    sale:
+      Sale
+  ): void {
+
+    this.clearMessages();
+
+
+    if (
+      sale.status ===
+      'CANCELLED'
+    ) {
+
+      return;
     }
 
 
-    cancelSale(
-        sale:
-            Sale
-    ): void {
-
-        this.clearMessages();
+    const reason =
+      window.prompt(
+        `Motivo de anulación de ${sale.saleNumber}:`
+      );
 
 
-        if (
-            sale.status ===
-            'CANCELLED'
-        ) {
+    if (
+      reason === null
+    ) {
 
-            return;
-        }
-
-
-        const reason =
-            window.prompt(
-                `Motivo de anulación de ${sale.saleNumber}:`
-            );
-
-
-        if (
-            reason === null
-        ) {
-
-            return;
-        }
-
-
-        if (
-            !reason.trim()
-        ) {
-
-            this.errorMessage.set(
-                'Debes indicar el motivo de la anulación.'
-            );
-
-            return;
-        }
-
-
-        const confirmed =
-            window.confirm(
-                'La anulación devolverá al inventario los productos de esta venta. ¿Deseas continuar?'
-            );
-
-
-        if (!confirmed) {
-
-            return;
-        }
-
-
-        this.saleService
-            .cancelSale(
-                sale._id,
-                reason.trim()
-            )
-            .subscribe({
-
-                next: () => {
-
-                    this.successMessage.set(
-                        'Venta anulada correctamente.'
-                    );
-
-
-                    this.loadSales();
-
-                    this.loadProductsWithStock();
-                },
-
-
-                error: error => {
-
-                    console.error(
-                        'Error anulando venta:',
-                        error
-                    );
-
-
-                    this.errorMessage.set(
-
-                        error.error
-                            ?.message ||
-
-                        'No fue posible anular la venta.'
-                    );
-                }
-            });
+      return;
     }
 
 
-    updateSearch(
-        event:
-            Event
-    ): void {
+    if (
+      !reason.trim()
+    ) {
 
-        const target =
-            event.target;
+      this.errorMessage.set(
+        'Debes indicar el motivo de la anulación.'
+      );
+
+      return;
+    }
 
 
-        if (
-            !(target instanceof HTMLInputElement)
-        ) {
+    const confirmed =
+      window.confirm(
 
-            return;
+        'La anulación devolverá al inventario los productos de esta venta. ¿Deseas continuar?'
+      );
+
+
+    if (
+      !confirmed
+    ) {
+
+      return;
+    }
+
+
+    this.saleService
+      .cancelSale(
+        sale._id,
+        reason.trim()
+      )
+      .subscribe({
+
+        next: () => {
+
+          this.successMessage.set(
+            'Venta anulada correctamente.'
+          );
+
+
+          this.loadSales();
+
+          this.loadProductsWithStock();
+        },
+
+
+        error: error => {
+
+          console.error(
+            'Error anulando venta:',
+            error
+          );
+
+
+          this.errorMessage.set(
+
+            error.error
+              ?.message ||
+
+            'No fue posible anular la venta.'
+          );
         }
+      });
+  }
 
 
-        this.search.set(
-            target.value
-        );
+  /*
+  ============================================================
+  FILTROS
+  ============================================================
+  */
+
+  updateSearch(
+    event:
+      Event
+  ): void {
+
+    const target =
+      event.target;
+
+
+    if (
+      !(target instanceof HTMLInputElement)
+    ) {
+
+      return;
     }
 
 
-    updateStatusFilter(
-        event:
-            Event
-    ): void {
-
-        const target =
-            event.target;
+    this.search.set(
+      target.value
+    );
+  }
 
 
-        if (
-            !(target instanceof HTMLSelectElement)
-        ) {
+  updateStatusFilter(
+    event:
+      Event
+  ): void {
 
-            return;
-        }
-
-
-        this.statusFilter.set(
-            target.value
-        );
+    const target =
+      event.target;
 
 
-        this.loadSales();
+    if (
+      !(target instanceof HTMLSelectElement)
+    ) {
+
+      return;
     }
 
 
-    private today():
-        string {
-
-        const now =
-            new Date();
+    this.statusFilter.set(
+      target.value
+    );
 
 
-        const year =
-            now.getFullYear();
+    this.loadSales();
+  }
 
 
-        const month =
-            String(
-                now.getMonth() + 1
-            )
-                .padStart(
-                    2,
-                    '0'
-                );
+  /*
+  ============================================================
+  HELPERS
+  ============================================================
+  */
+
+  private roundPrecision(
+  value:
+    number,
+
+  decimals:
+    number
+): number {
+
+  const factor =
+    Math.pow(
+      10,
+      decimals
+    );
 
 
-        const day =
-            String(
-                now.getDate()
-            )
-                .padStart(
-                    2,
-                    '0'
-                );
-
-
-        return (
-            `${year}-${month}-${day}`
-        );
-    }
-
-
-    private clearMessages():
-        void {
-
-        this.errorMessage.set('');
-
-        this.successMessage.set('');
-    }
+  return (
+    Math.round(
+      (
+        value +
+        Number.EPSILON
+      ) *
+      factor
+    ) /
+    factor
+  );
 }
 
+  private roundMoney(
+    value:
+      number
+  ): number {
+
+    return (
+      Math.round(
+        (
+          value +
+          Number.EPSILON
+        ) *
+        100
+      ) /
+      100
+    );
+  }
+
+
+  private today():
+    string {
+
+    const now =
+      new Date();
+
+
+    const year =
+      now.getFullYear();
+
+
+    const month =
+      String(
+        now.getMonth() + 1
+      )
+        .padStart(
+          2,
+          '0'
+        );
+
+
+    const day =
+      String(
+        now.getDate()
+      )
+        .padStart(
+          2,
+          '0'
+        );
+
+
+    return (
+      `${year}-${month}-${day}`
+    );
+  }
+
+
+  private clearMessages():
+    void {
+
+    this.errorMessage.set('');
+
+    this.successMessage.set('');
+  }
+}
