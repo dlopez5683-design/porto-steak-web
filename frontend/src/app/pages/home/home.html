@@ -1,9 +1,19 @@
 <!-- seccion hero -->
 <section class="hero">
+
   <div class="hero-overlay">
+
     <div class="container hero-content">
+
+
+      <!-- LADO IZQUIERDO: TEXTO -->
+
       <div class="hero-text">
-        <span class="eyebrow"> MANABÍ · ECUADOR </span>
+
+        <span class="eyebrow">
+          MANABÍ · ECUADOR
+        </span>
+
 
         <h1>
           PORTO
@@ -11,22 +21,81 @@
           STEAK
         </h1>
 
-        <p class="slogan">Calidad premium a tu medida</p>
 
-        <p class="hero-description">
-          Cortes seleccionados y empacados al vacío para conservar su frescura, calidad y sabor.
+        <p class="slogan">
+          Calidad premium a tu medida
         </p>
 
-        <div class="hero-actions">
-          <a routerLink="/productos" class="btn-primary"> Ver productos </a>
 
-          <a [href]="generalWhatsapp()" target="_blank" rel="noopener" class="btn-whatsapp">
-            Pedir por WhatsApp
+        <p class="hero-description">
+
+          Cortes seleccionados y empacados al vacío
+          para conservar su frescura, calidad y sabor.
+
+        </p>
+
+
+        <div class="hero-actions">
+
+          <a
+            routerLink="/productos"
+            class="btn-primary">
+
+            Ver productos
+
           </a>
+
+
+          <a
+            [href]="generalWhatsapp()"
+            target="_blank"
+            rel="noopener"
+            class="btn-whatsapp">
+
+            Pedir por WhatsApp
+
+          </a>
+
         </div>
+
       </div>
+
+
+      <!-- LADO DERECHO: GIF -->
+
+      <div class="hero-visual">
+
+        <div class="hero-gif-wrapper">
+
+          <img
+            src="/images/hero/porto-steak-hero.gif"
+            alt="Cortes premium Porto Steak"
+            class="hero-gif"
+            fetchpriority="high"
+          />
+
+
+          <!-- <div class="hero-gif-info">
+
+            <strong>
+              PORTO STEAK
+            </strong>
+
+            <span>
+              Cortes seleccionados · Empacado al vacío
+            </span> 
+
+          </div> -->
+
+        </div>
+
+      </div>
+
+
     </div>
+
   </div>
+
 </section>
 
 <!-- seccion valores de la marca -->
