@@ -104,6 +104,14 @@ export interface SalePayloadItem {
 
     unitPrice:
         number;
+    promotionId?:
+        string;
+
+    promotionTitle?:
+        string;
+
+    originalUnitPrice?:
+        number;
 }
 
 

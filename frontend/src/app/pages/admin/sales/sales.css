@@ -1,376 +1,1129 @@
+:host {
+    display: block;
+}
+
+
+/* =========================================================
+   CABECERA
+   ========================================================= */
+
 .page-header {
     margin-bottom: 25px;
+
     display: flex;
-    align-items: end;
+
+    align-items: flex-end;
+
     justify-content: space-between;
+
     gap: 25px;
 }
 
-.page-header span {
-    color: var(--porto-wine);
+
+.page-header > div > span {
+    color: var(--porto-wine, #7A1F1F);
+
     font-family: var(--font-title);
+
     font-size: .67rem;
+
     font-weight: 800;
+
     letter-spacing: 2px;
 }
 
+
 .page-header h1 {
     margin: 4px 0;
+
     font-size: 2.6rem;
 }
 
+
 .page-header p {
     margin: 0;
+
     color: #777;
 }
 
+
 .primary-action {
     padding: 12px 18px;
+
     border: none;
+
     border-radius: 7px;
-    background: var(--porto-wine);
+
+    background: var(--porto-wine, #7A1F1F);
+
     color: white;
+
     font-family: var(--font-title);
+
     font-weight: 700;
+
+    cursor: pointer;
 }
+
+
+/* =========================================================
+   MENSAJES
+   ========================================================= */
+
+.message {
+    margin-bottom: 18px;
+
+    padding: 12px 15px;
+
+    border-radius: 7px;
+}
+
+
+.message.success {
+    background: rgba(124, 138, 109, .14);
+
+    color: #596648;
+}
+
+
+.message.error {
+    background: rgba(122, 31, 31, .09);
+
+    color: var(--porto-wine, #7A1F1F);
+}
+
+
+/* =========================================================
+   TOOLBAR
+   ========================================================= */
 
 .toolbar {
     margin-bottom: 20px;
+
     display: flex;
+
     gap: 15px;
 }
 
+
 .toolbar input {
     flex: 1;
+
     max-width: 480px;
 }
+
 
 .toolbar input,
 .toolbar select {
     height: 42px;
+
     padding: 0 12px;
+
     border: 1px solid #D8D1CB;
+
     border-radius: 7px;
+
     background: white;
+
+    box-sizing: border-box;
 }
+
+
+/* =========================================================
+   TABLA DE VENTAS
+   ========================================================= */
 
 .table-card {
     overflow: hidden;
+
     background: white;
+
     border-radius: 10px;
-    box-shadow: 0 7px 25px rgba(43,43,43,.05);
+
+    box-shadow:
+        0 7px 25px
+        rgba(43, 43, 43, .05);
 }
+
 
 .table-responsive {
     overflow-x: auto;
 }
 
+
 table {
     width: 100%;
+
     border-collapse: collapse;
 }
 
+
 th {
     padding: 13px 15px;
+
     text-align: left;
+
     background: #F7F3EF;
+
     color: #777;
+
     font-family: var(--font-title);
+
     font-size: .67rem;
 }
 
+
 td {
     padding: 14px 15px;
+
     border-top: 1px solid #EEEAE5;
+
     font-size: .84rem;
 }
 
+
 .amount {
-    color: var(--porto-burgundy);
+    color: var(--porto-burgundy, #5A1212);
 }
+
 
 .status {
     padding: 5px 9px;
+
+    display: inline-block;
+
     border-radius: 30px;
+
     font-family: var(--font-title);
+
     font-size: .63rem;
+
     font-weight: 700;
 }
 
+
 .status.confirmed {
-    background: rgba(124,138,109,.15);
+    background: rgba(124, 138, 109, .15);
+
     color: #637050;
 }
 
+
 .status.cancelled {
-    background: rgba(122,31,31,.09);
-    color: var(--porto-wine);
+    background: rgba(122, 31, 31, .09);
+
+    color: var(--porto-wine, #7A1F1F);
 }
+
 
 .cancel-action {
     padding: 7px 10px;
+
     border: none;
+
     border-radius: 5px;
-    background: rgba(122,31,31,.08);
-    color: var(--porto-wine);
+
+    background: rgba(122, 31, 31, .08);
+
+    color: var(--porto-wine, #7A1F1F);
+
     font-family: var(--font-title);
+
     font-size: .68rem;
+
     font-weight: 700;
+
+    cursor: pointer;
 }
 
-.message {
-    margin-bottom: 18px;
-    padding: 12px 15px;
-    border-radius: 7px;
-}
-
-.message.success {
-    background: rgba(124,138,109,.14);
-    color: #596648;
-}
-
-.message.error {
-    background: rgba(122,31,31,.09);
-    color: var(--porto-wine);
-}
 
 .page-state {
     padding: 80px;
+
     text-align: center;
 }
 
+
+/* =========================================================
+   MODAL
+   ========================================================= */
+
 .modal-backdrop {
     position: fixed;
+
     inset: 0;
+
     z-index: 2000;
-    padding: 25px;
+
+    padding: 24px;
+
     display: flex;
+
     align-items: center;
+
     justify-content: center;
-    background: rgba(20,20,20,.65);
+
+    background: rgba(20, 20, 20, .65);
 }
 
+
 .sale-modal {
-    width: min(1050px, 100%);
-    max-height: calc(100vh - 50px);
+    width: min(1080px, 100%);
+
+    max-height: calc(100vh - 48px);
+
     overflow-y: auto;
+
     background: white;
+
     border-radius: 13px;
 }
 
+
 .modal-header {
-    padding: 23px 27px;
+    position: sticky;
+
+    top: 0;
+
+    z-index: 10;
+
+    padding: 22px 27px;
+
     display: flex;
+
+    align-items: flex-start;
+
     justify-content: space-between;
-    border-bottom: 1px solid #eee;
+
+    background: white;
+
+    border-bottom: 1px solid #EEE;
 }
 
+
 .modal-header span {
-    color: var(--porto-wine);
+    color: var(--porto-wine, #7A1F1F);
+
     font-family: var(--font-title);
+
     font-size: .65rem;
+
     font-weight: 700;
+
     letter-spacing: 1.5px;
 }
+
 
 .modal-header h2 {
     margin: 3px 0 0;
 }
 
-.modal-header button {
+
+.modal-close {
     border: none;
+
     background: transparent;
+
     font-size: 1.8rem;
+
+    cursor: pointer;
 }
+
 
 .sale-modal form {
     padding: 27px;
 }
 
+
+/* =========================================================
+   DATOS GENERALES
+
+   Las tres columnas usan exactamente el mismo ancho.
+   Fecha y Forma de pago quedan iguales.
+   ========================================================= */
+
 .general-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+
+    grid-template-columns:
+        repeat(
+            3,
+            minmax(0, 1fr)
+        );
+
     gap: 18px;
 }
 
+
+.general-grid > .form-group {
+    min-width: 0;
+}
+
+
+/* =========================================================
+   CAMPOS
+   ========================================================= */
+
 .form-group {
+    min-width: 0;
+
     display: flex;
+
     flex-direction: column;
 }
+
 
 .form-group label,
 .notes-area label {
     margin-bottom: 6px;
+
     font-family: var(--font-title);
+
     font-size: .72rem;
+
     font-weight: 700;
 }
+
 
 .form-group input,
 .form-group select,
 .notes-area textarea,
 .totals input {
     width: 100%;
+
+    box-sizing: border-box;
+
     padding: 10px;
+
     border: 1px solid #D9D2CC;
+
     border-radius: 6px;
+
     background: white;
 }
 
-.items-header {
-    margin: 30px 0 13px;
-    display: flex;
-    justify-content: space-between;
+
+.form-group input,
+.form-group select {
+    min-height: 41px;
+}
+
+
+.form-group input:disabled,
+.form-group select:disabled {
+    opacity: .78;
+
+    cursor: not-allowed;
+
+    background: #F2EFEB;
+}
+
+
+.notes-area textarea {
+    resize: vertical;
+}
+
+
+/* =========================================================
+   COMBOS
+
+   margin-top crea la separación que pediste después
+   de Fecha / Forma de pago.
+   ========================================================= */
+
+.combo-selector {
+    margin-top: 28px;
+
+    margin-bottom: 26px;
+
+    padding: 18px;
+
+    border: 1px solid rgba(124, 138, 109, .30);
+
+    border-radius: 9px;
+
+    background: rgba(124, 138, 109, .06);
+}
+
+
+.combo-selector-heading {
+    margin-bottom: 15px;
+}
+
+
+.combo-selector-heading span {
+    color: var(--porto-wine, #7A1F1F);
+
+    font-family: var(--font-title);
+
+    font-size: .62rem;
+
+    font-weight: 800;
+
+    letter-spacing: 1.3px;
+}
+
+
+.combo-selector-heading h3 {
+    margin: 4px 0;
+}
+
+
+.combo-selector-heading p {
+    margin: 0;
+
+    color: #777;
+
+    font-size: .78rem;
+}
+
+
+.combo-selector-controls {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        110px
+        auto;
+
+    gap: 12px;
+
     align-items: end;
 }
+
+
+.apply-combo {
+    min-height: 41px;
+
+    padding: 0 15px;
+
+    border: none;
+
+    border-radius: 6px;
+
+    background: var(--porto-sage, #7C8A6D);
+
+    color: white;
+
+    font-family: var(--font-title);
+
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+.apply-combo:disabled {
+    opacity: .5;
+
+    cursor: not-allowed;
+}
+
+
+.combo-preview {
+    margin-top: 14px;
+
+    padding-top: 13px;
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    border-top: 1px solid rgba(124, 138, 109, .25);
+}
+
+
+.combo-preview span {
+    color: #777;
+
+    font-size: .72rem;
+}
+
+
+.combo-preview del {
+    color: #999;
+}
+
+
+.combo-preview strong {
+    color: var(--porto-wine, #7A1F1F);
+
+    font-family: var(--font-title);
+
+    font-size: 1.05rem;
+}
+
+
+/* =========================================================
+   COMBOS APLICADOS
+   ========================================================= */
+
+.applied-combos {
+    margin-bottom: 26px;
+}
+
+
+.applied-combos h4 {
+    margin: 0 0 10px;
+}
+
+
+.applied-combo {
+    margin-bottom: 8px;
+
+    padding: 12px 14px;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto
+        auto;
+
+    align-items: center;
+
+    gap: 18px;
+
+    border: 1px solid #E5DED7;
+
+    border-radius: 7px;
+
+    background: #FAF8F5;
+}
+
+
+.applied-combo-name {
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+}
+
+
+.combo-values {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+}
+
+
+.combo-values del {
+    color: #999;
+}
+
+
+.combo-values strong {
+    color: var(--porto-wine, #7A1F1F);
+}
+
+
+.combo-values small {
+    color: #657153;
+}
+
+
+.remove-combo {
+    padding: 7px 10px;
+
+    border: none;
+
+    border-radius: 5px;
+
+    background: rgba(122, 31, 31, .08);
+
+    color: var(--porto-wine, #7A1F1F);
+
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   PRODUCTOS
+   ========================================================= */
+
+.items-header {
+    margin: 28px 0 13px;
+
+    display: flex;
+
+    align-items: flex-end;
+
+    justify-content: space-between;
+
+    gap: 20px;
+}
+
 
 .items-header h3 {
     margin: 0;
 }
 
+
 .items-header p {
     margin: 3px 0 0;
+
     color: #888;
+
     font-size: .82rem;
 }
 
+
 .add-item {
     padding: 8px 12px;
+
     border: none;
+
     border-radius: 5px;
-    background: var(--porto-sage);
+
+    background: var(--porto-sage, #7C8A6D);
+
     color: white;
+
     font-family: var(--font-title);
+
     font-weight: 700;
+
+    cursor: pointer;
 }
+
+
+/*
+La identidad del FormControl se conserva mediante
+"track item" en el HTML. Esto evita que Angular
+muestre el producto de una fila eliminada en otra.
+*/
 
 .item-row {
     margin-bottom: 10px;
+
     padding: 15px;
+
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+
+    grid-template-columns:
+        minmax(220px, 2fr)
+        minmax(100px, .75fr)
+        minmax(160px, 1fr)
+        minmax(90px, .75fr)
+        36px;
+
     gap: 12px;
+
     align-items: end;
+
     background: #F8F5F1;
+
     border-radius: 8px;
 }
+
+
+.product-field {
+    min-width: 0;
+}
+
+
+.combo-item-badge,
+.promotion-badge {
+    margin-top: 5px;
+
+    display: block;
+
+    font-family: var(--font-title);
+
+    font-size: .59rem;
+
+    font-weight: 800;
+
+    letter-spacing: .25px;
+}
+
+
+.combo-item-badge {
+    color: #657153;
+}
+
+
+.promotion-badge {
+    color: #657153;
+}
+
+
+/* =========================================================
+   PRECIO INDIVIDUAL PROMOCIONADO
+   ========================================================= */
+
+.promotion-applied {
+    min-height: 41px;
+
+    padding: 8px 10px;
+
+    box-sizing: border-box;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    border: 1px solid rgba(124, 138, 109, .35);
+
+    border-radius: 6px;
+
+    background: rgba(124, 138, 109, .08);
+}
+
+
+.promotion-applied .normal-price {
+    color: #999;
+
+    font-size: .75rem;
+
+    text-decoration: line-through;
+}
+
+
+.promotion-applied strong {
+    color: var(--porto-wine, #7A1F1F);
+
+    font-family: var(--font-title);
+
+    font-size: 1rem;
+}
+
+
+/* =========================================================
+   PRECIO DE COMPONENTE DEL COMBO
+   ========================================================= */
+
+.combo-unit-price {
+    min-height: 41px;
+
+    padding: 8px 10px;
+
+    box-sizing: border-box;
+
+    display: flex;
+
+    align-items: center;
+
+    border: 1px solid #DDD6D0;
+
+    border-radius: 6px;
+
+    background: #F2EFEB;
+}
+
+
+.combo-unit-price strong {
+    color: #333;
+
+    font-family: var(--font-title);
+}
+
+
+/* =========================================================
+   SUBTOTAL DE LÍNEA
+   ========================================================= */
 
 .item-subtotal {
     min-height: 41px;
+
     display: flex;
+
     flex-direction: column;
+
     justify-content: center;
 }
 
+
 .item-subtotal span {
     color: #888;
+
     font-size: .68rem;
 }
 
+
 .item-subtotal strong {
-    color: var(--porto-burgundy);
+    color: var(--porto-burgundy, #5A1212);
 }
+
 
 .remove-item {
     width: 36px;
+
     height: 40px;
+
     border: none;
+
     border-radius: 5px;
-    background: rgba(122,31,31,.09);
-    color: var(--porto-wine);
+
+    background: rgba(122, 31, 31, .09);
+
+    color: var(--porto-wine, #7A1F1F);
+
+    cursor: pointer;
 }
+
+
+.remove-placeholder {
+    width: 36px;
+
+    height: 40px;
+
+    display: block;
+}
+
+
+/* =========================================================
+   OBSERVACIONES / TOTALES
+   ========================================================= */
 
 .sale-bottom {
     margin-top: 28px;
+
     display: grid;
-    grid-template-columns: 1fr 360px;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        360px;
+
     gap: 35px;
 }
 
+
 .notes-area {
     display: flex;
+
     flex-direction: column;
 }
 
+
 .totals {
     padding: 18px;
+
     background: #F8F5F1;
+
     border-radius: 8px;
 }
 
+
 .totals > div {
     margin-bottom: 12px;
+
     display: flex;
+
     align-items: center;
+
     justify-content: space-between;
+
     gap: 20px;
 }
+
+
+.totals > div:last-child {
+    margin-bottom: 0;
+}
+
+
+.totals label,
+.totals span {
+    font-size: .78rem;
+}
+
 
 .totals input {
     width: 130px;
 }
 
+
+.combo-discount-row {
+    color: #657153;
+}
+
+
+.combo-discount-row strong {
+    color: #657153;
+}
+
+
 .total-final {
-    margin: 15px 0 0 !important;
+    margin-top: 15px !important;
+
     padding-top: 15px;
+
     border-top: 1px solid #DDD5CE;
 }
 
+
 .total-final strong {
-    color: var(--porto-wine);
+    color: var(--porto-wine, #7A1F1F);
+
     font-family: var(--font-title);
+
     font-size: 1.5rem;
 }
 
+
+/* =========================================================
+   BOTONES DEL MODAL
+   ========================================================= */
+
 .modal-footer {
     margin-top: 28px;
+
     padding-top: 18px;
+
     display: flex;
+
     justify-content: flex-end;
+
     gap: 10px;
-    border-top: 1px solid #eee;
+
+    border-top: 1px solid #EEE;
 }
+
 
 .modal-footer button {
     padding: 11px 16px;
+
     border: none;
+
     border-radius: 6px;
+
     font-family: var(--font-title);
+
     font-weight: 700;
+
+    cursor: pointer;
 }
+
+
+.modal-footer button:disabled {
+    opacity: .55;
+
+    cursor: not-allowed;
+}
+
 
 .secondary {
     background: #EEE9E3;
 }
 
+
 .primary {
-    background: var(--porto-wine);
+    background: var(--porto-wine, #7A1F1F);
+
     color: white;
 }
 
-@media (max-width: 900px) {
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (
+    max-width: 950px
+) {
+
     .general-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns:
+            repeat(
+                2,
+                minmax(0, 1fr)
+            );
     }
+
 
     .item-row {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns:
+            minmax(200px, 1.5fr)
+            minmax(100px, .7fr)
+            minmax(150px, 1fr)
+            minmax(90px, .7fr)
+            36px;
     }
 
+
     .sale-bottom {
-        grid-template-columns: 1fr;
+        grid-template-columns:
+            1fr;
     }
 }
 
-@media (max-width: 600px) {
+
+@media (
+    max-width: 720px
+) {
+
     .page-header,
-    .toolbar {
+    .toolbar,
+    .items-header {
         align-items: stretch;
+
         flex-direction: column;
     }
 
-    .general-grid,
+
+    .general-grid {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .combo-selector-controls {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .applied-combo {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .combo-values {
+        flex-wrap: wrap;
+    }
+
+
     .item-row {
-        grid-template-columns: 1fr;
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .remove-placeholder {
+        display: none;
+    }
+
+
+    .remove-item {
+        width: 100%;
+    }
+
+
+    .modal-backdrop {
+        padding: 10px;
+    }
+
+
+    .sale-modal {
+        max-height:
+            calc(
+                100vh - 20px
+            );
+    }
+
+
+    .sale-modal form {
+        padding: 18px;
     }
 }

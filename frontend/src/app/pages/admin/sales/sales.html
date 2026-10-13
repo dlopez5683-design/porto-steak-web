@@ -11,9 +11,8 @@
         </h1>
 
         <p>
-            Registra ventas y controla
-            automáticamente la salida
-            de inventario.
+            Registra ventas y controla automáticamente
+            la salida de inventario.
         </p>
 
     </div>
@@ -34,7 +33,9 @@
 @if (successMessage()) {
 
     <div class="message success">
+
         {{ successMessage() }}
+
     </div>
 
 }
@@ -43,7 +44,9 @@
 @if (errorMessage()) {
 
     <div class="message error">
+
         {{ errorMessage() }}
+
     </div>
 
 }
@@ -105,13 +108,21 @@
                 <thead>
 
                     <tr>
+
                         <th>Venta</th>
+
                         <th>Fecha</th>
+
                         <th>Cliente</th>
+
                         <th>Total</th>
+
                         <th>Pago</th>
+
                         <th>Estado</th>
+
                         <th>Acción</th>
+
                     </tr>
 
                 </thead>
@@ -128,9 +139,11 @@
                         <tr>
 
                             <td>
+
                                 <strong>
                                     {{ sale.saleNumber }}
                                 </strong>
+
                             </td>
 
 
@@ -152,6 +165,7 @@
                                     'Consumidor final'
                                 }}
 
+
                                 @if (
                                     sale.customerIdentification
                                 ) {
@@ -159,9 +173,11 @@
                                     <br>
 
                                     <small>
+
                                         {{
                                             sale.customerIdentification
                                         }}
+
                                     </small>
 
                                 }
@@ -228,7 +244,11 @@
                                     <button
                                         type="button"
                                         class="cancel-action"
-                                        (click)="cancelSale(sale)">
+                                        (click)="
+                                            cancelSale(
+                                                sale
+                                            )
+                                        ">
 
                                         Anular
 
@@ -256,6 +276,7 @@
 
 }
 
+
 @if (formVisible()) {
 
     <div class="modal-backdrop">
@@ -279,6 +300,7 @@
 
                 <button
                     type="button"
+                    class="modal-close"
                     (click)="closeForm()">
 
                     ×
@@ -292,6 +314,8 @@
                 [formGroup]="saleForm"
                 (ngSubmit)="save()">
 
+
+                <!-- DATOS GENERALES -->
 
                 <div class="general-grid">
 
@@ -384,6 +408,269 @@
                 </div>
 
 
+                <!-- COMBOS -->
+
+                @if (
+                    comboPromotions().length > 0
+                ) {
+
+                    <section class="combo-selector">
+
+                        <div class="combo-selector-heading">
+
+                            <span>
+                                PROMOCIONES
+                            </span>
+
+                            <h3>
+                                Combos disponibles
+                            </h3>
+
+                            <p>
+                                Agrega un combo vigente
+                                directamente a esta venta.
+                            </p>
+
+                        </div>
+
+
+                        <div class="combo-selector-controls">
+
+                            <div class="form-group combo-select">
+
+                                <label>
+                                    Combo
+                                </label>
+
+                                <select
+                                    [value]="selectedComboId()"
+                                    (change)="
+                                        updateComboSelection(
+                                            $event
+                                        )
+                                    ">
+
+                                    <option value="">
+                                        Seleccionar combo
+                                    </option>
+
+
+                                    @for (
+                                        combo
+                                        of comboPromotions();
+                                        track combo._id
+                                    ) {
+
+                                        <option
+                                            [value]="combo._id">
+
+                                            {{
+                                                combo.title
+                                            }}
+
+                                            ·
+
+                                            {{
+                                                combo.promotionalPrice
+                                                    | currency:
+                                                    'USD'
+                                            }}
+
+                                        </option>
+
+                                    }
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="form-group combo-quantity">
+
+                                <label>
+                                    Cantidad
+                                </label>
+
+                                <input
+                                    type="number"
+                                    min="1"
+                                    step="1"
+                                    [value]="comboQuantity()"
+                                    (input)="
+                                        updateComboQuantity(
+                                            $event
+                                        )
+                                    "
+                                />
+
+                            </div>
+
+
+                            <button
+                                type="button"
+                                class="apply-combo"
+                                [disabled]="
+                                    !selectedComboId()
+                                "
+                                (click)="applyCombo()">
+
+                                + Aplicar combo
+
+                            </button>
+
+                        </div>
+
+
+                        @if (
+                            selectedCombo()
+                        ) {
+
+                            <div class="combo-preview">
+
+                                <span>
+                                    Precio normal
+                                </span>
+
+                                <del>
+
+                                    {{
+                                        selectedComboNormalTotal()
+                                            | currency:
+                                            'USD'
+                                    }}
+
+                                </del>
+
+
+                                <span>
+                                    Precio combo
+                                </span>
+
+                                <strong>
+
+                                    {{
+                                        selectedComboPromotionalTotal()
+                                            | currency:
+                                            'USD'
+                                    }}
+
+                                </strong>
+
+                            </div>
+
+                        }
+
+                    </section>
+
+                }
+
+
+                <!-- COMBOS APLICADOS -->
+
+                @if (
+                    appliedCombos().length > 0
+                ) {
+
+                    <section class="applied-combos">
+
+                        <h4>
+                            Combos aplicados
+                        </h4>
+
+
+                        @for (
+                            combo
+                            of appliedCombos();
+                            track combo.key
+                        ) {
+
+                            <div class="applied-combo">
+
+                                <div class="applied-combo-name">
+
+                                    <strong>
+
+                                        {{
+                                            combo.title
+                                        }}
+
+                                    </strong>
+
+                                    <span>
+
+                                        ×
+                                        {{
+                                            combo.quantity
+                                        }}
+
+                                    </span>
+
+                                </div>
+
+
+                                <div class="combo-values">
+
+                                    <del>
+
+                                        {{
+                                            combo.normalTotal
+                                                | currency:
+                                                'USD'
+                                        }}
+
+                                    </del>
+
+
+                                    <strong>
+
+                                        {{
+                                            combo.promotionalTotal
+                                                | currency:
+                                                'USD'
+                                        }}
+
+                                    </strong>
+
+
+                                    <small>
+
+                                        Ahorro:
+
+                                        {{
+                                            combo.savings
+                                                | currency:
+                                                'USD'
+                                        }}
+
+                                    </small>
+
+                                </div>
+
+
+                                <button
+                                    type="button"
+                                    class="remove-combo"
+                                    (click)="
+                                        removeCombo(
+                                            combo.key
+                                        )
+                                    ">
+
+                                    Eliminar
+
+                                </button>
+
+                            </div>
+
+                        }
+
+                    </section>
+
+                }
+
+
+                <!-- PRODUCTOS -->
+
                 <div class="items-header">
 
                     <div>
@@ -420,7 +707,7 @@
                     @for (
                         item
                         of items.controls;
-                        track $index;
+                        track item;
                         let i = $index
                     ) {
 
@@ -428,6 +715,8 @@
                             class="item-row"
                             [formGroupName]="i">
 
+
+                            <!-- PRODUCTO -->
 
                             <div class="form-group product-field">
 
@@ -461,9 +750,8 @@
                                                 row.product.name
                                             }}
 
-                                            ·
+                                            · Stock:
 
-                                            Stock:
                                             {{
                                                 row.stock
                                             }}
@@ -478,8 +766,26 @@
 
                                 </select>
 
+
+                                @if (
+                                    isComboItem(i)
+                                ) {
+
+                                    <small class="combo-item-badge">
+
+                                        COMBO ·
+                                        {{
+                                            comboTitleForItem(i)
+                                        }}
+
+                                    </small>
+
+                                }
+
                             </div>
 
+
+                            <!-- CANTIDAD -->
 
                             <div class="form-group">
 
@@ -497,21 +803,91 @@
                             </div>
 
 
+                            <!-- PRECIO -->
+
                             <div class="form-group">
 
                                 <label>
                                     Precio unitario
                                 </label>
 
-                                <input
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    formControlName="unitPrice"
-                                />
+
+                                @if (
+                                    isComboItem(i)
+                                ) {
+
+                                    <div class="combo-unit-price">
+
+                                        <strong>
+
+                                            {{
+                                                normalUnitPrice(i)
+                                                    | currency:
+                                                    'USD'
+                                            }}
+
+                                        </strong>
+
+                                    </div>
+
+                                } @else if (
+                                    hasPromotion(i)
+                                ) {
+
+                                    <div class="promotion-applied">
+
+                                        <span class="normal-price">
+
+                                            {{
+                                                normalUnitPrice(i)
+                                                    | currency:
+                                                    'USD'
+                                            }}
+
+                                        </span>
+
+
+                                        <strong>
+
+                                            {{
+                                                item
+                                                    .get(
+                                                        'unitPrice'
+                                                    )
+                                                    ?.value
+                                                    | currency:
+                                                    'USD'
+                                            }}
+
+                                        </strong>
+
+                                    </div>
+
+
+                                    <small class="promotion-badge">
+
+                                        PROMO ·
+                                        {{
+                                            promotionTitle(i)
+                                        }}
+
+                                    </small>
+
+                                } @else {
+
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        formControlName="unitPrice"
+                                    />
+
+                                }
 
                             </div>
 
+
+                            <!-- SUBTOTAL -->
 
                             <div class="item-subtotal">
 
@@ -532,17 +908,28 @@
                             </div>
 
 
-                            <button
-                                type="button"
-                                class="remove-item"
-                                [disabled]="
-                                    items.length <= 1
-                                "
-                                (click)="removeItem(i)">
+                            <!-- ELIMINAR -->
 
-                                ×
+                            @if (
+                                !isComboItem(i)
+                            ) {
 
-                            </button>
+                                <button
+                                    type="button"
+                                    class="remove-item"
+                                    (click)="
+                                        removeItem(i)
+                                    ">
+
+                                    ×
+
+                                </button>
+
+                            } @else {
+
+                                <span class="remove-placeholder"></span>
+
+                            }
 
                         </div>
 
@@ -551,8 +938,9 @@
                 </div>
 
 
-                <div class="sale-bottom">
+                <!-- OBSERVACIONES + TOTALES -->
 
+                <div class="sale-bottom">
 
                     <div class="notes-area">
 
@@ -609,7 +997,7 @@
                         <div>
 
                             <label>
-                                Descuento
+                                Descuento adicional
                             </label>
 
                             <input
@@ -620,6 +1008,33 @@
                             />
 
                         </div>
+
+
+                        @if (
+                            comboDiscount() > 0
+                        ) {
+
+                            <div class="combo-discount-row">
+
+                                <span>
+                                    Descuento por combos
+                                </span>
+
+                                <strong>
+
+                                    -
+
+                                    {{
+                                        comboDiscount()
+                                            | currency:
+                                            'USD'
+                                    }}
+
+                                </strong>
+
+                            </div>
+
+                        }
 
 
                         <div class="total-final">
@@ -662,7 +1077,9 @@
                         class="primary"
                         [disabled]="saving()">
 
-                        @if (saving()) {
+                        @if (
+                            saving()
+                        ) {
 
                             Registrando...
 
