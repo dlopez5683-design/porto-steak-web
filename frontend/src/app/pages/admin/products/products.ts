@@ -638,16 +638,162 @@ export class Products
 }
 
 
-    image(
-        product:
-            Product
-    ): string {
+/*
+============================================================
+IMAGEN DEL PRODUCTO
+============================================================
+
+Permite utilizar:
+
+- URL normal de imagen
+- enlace público de Google Drive
+- placeholder si no existe imagen
+*/
+
+image(
+    product:
+        Product
+): string {
+
+    const imageUrl =
+        product.imageUrl
+            ?.trim();
+
+
+    if (
+        !imageUrl
+    ) {
 
         return (
-            product.imageUrl ||
             '/images/products/product-placeholder.jpg'
         );
     }
+
+
+    return (
+        this.normalizeImageUrl(
+            imageUrl
+        )
+    );
+}
+
+
+/*
+============================================================
+NORMALIZAR URL DE IMAGEN
+============================================================
+
+Convierte automáticamente enlaces como:
+
+https://drive.google.com/file/d/ID/view?usp=drive_link
+
+en una URL utilizable dentro de <img>.
+*/
+
+private normalizeImageUrl(
+    imageUrl:
+        string
+): string {
+
+    const cleanUrl =
+        imageUrl.trim();
+
+
+    if (
+        !cleanUrl
+    ) {
+
+        return (
+            '/images/products/product-placeholder.jpg'
+        );
+    }
+
+
+    /*
+    ----------------------------------------------------------
+    GOOGLE DRIVE:
+    /file/d/ID/view
+    ----------------------------------------------------------
+    */
+
+    const driveFileMatch =
+        cleanUrl.match(
+            /drive\.google\.com\/file\/d\/([^/?#]+)/
+        );
+
+
+    if (
+        driveFileMatch?.[1]
+    ) {
+
+        const fileId =
+            driveFileMatch[1];
+
+
+        return (
+            `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`
+        );
+    }
+
+
+    /*
+    ----------------------------------------------------------
+    GOOGLE DRIVE:
+    open?id=ID
+    uc?id=ID
+    ----------------------------------------------------------
+    */
+
+    try {
+
+        const url =
+            new URL(
+                cleanUrl
+            );
+
+
+        if (
+            url.hostname ===
+                'drive.google.com' ||
+
+            url.hostname.endsWith(
+                '.drive.google.com'
+            )
+        ) {
+
+            const fileId =
+                url.searchParams
+                    .get(
+                        'id'
+                    );
+
+
+            if (
+                fileId
+            ) {
+
+                return (
+                    `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`
+                );
+            }
+        }
+
+    } catch {
+
+        return (
+            '/images/products/product-placeholder.jpg'
+        );
+    }
+
+
+    /*
+    ----------------------------------------------------------
+    URL NORMAL
+    ----------------------------------------------------------
+    */
+
+    return cleanUrl;
+}
 
 
     private clearMessages():
