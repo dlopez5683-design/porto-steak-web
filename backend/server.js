@@ -37,12 +37,18 @@ app.get('/api', (req, res) => {
     });
 });
 
-app.use('/api/auth', authRoutes);
 
-const PORT = process.env.PORT || 3000;
+const PORT =
+    process.env.PORT ||
+    3000;
 
-app.listen(PORT, () => {
-    console.log(
-        `Servidor Porto Steak ejecutándose en http://localhost:${PORT}`
-    );
-});
+app.listen(
+    PORT,
+    '0.0.0.0',
+    () => {
+
+        console.log(
+            `Servidor Porto Steak ejecutándose en puerto ${PORT}`
+        );
+    }
+);
