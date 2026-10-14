@@ -1,0 +1,739 @@
+<header class="page-header">
+
+    <div>
+
+        <span>
+            CONTROL DE STOCK
+        </span>
+
+        <h1>
+            Inventario
+        </h1>
+
+        <p>
+            Consulta existencias,
+            alertas y movimientos
+            de productos.
+        </p>
+
+    </div>
+
+
+    <button
+        type="button"
+        class="primary-action"
+        (click)="openMovementForm()">
+
+        + Registrar movimiento
+
+    </button>
+
+</header>
+
+
+@if (successMessage()) {
+
+    <div class="message success">
+
+        {{ successMessage() }}
+
+    </div>
+
+}
+
+
+@if (errorMessage()) {
+
+    <div class="message error">
+
+        {{ errorMessage() }}
+
+    </div>
+
+}
+
+
+<section class="summary-grid">
+
+    <article>
+
+        <span>
+            PRODUCTOS
+        </span>
+
+        <strong>
+            {{ inventory().length }}
+        </strong>
+
+    </article>
+
+
+    <article>
+
+        <span>
+            STOCK BAJO
+        </span>
+
+        <strong class="warning">
+            {{ lowStockCount() }}
+        </strong>
+
+    </article>
+
+
+    <article>
+
+        <span>
+            AGOTADOS
+        </span>
+
+        <strong class="danger">
+            {{ outOfStockCount() }}
+        </strong>
+
+    </article>
+
+</section>
+
+<section class="inventory-section">
+
+    <div class="section-header">
+
+        <div>
+
+            <h2>
+                Existencias
+            </h2>
+
+            <p>
+                Stock calculado a partir
+                de los movimientos registrados.
+            </p>
+
+        </div>
+
+
+        <input
+            type="search"
+            placeholder="Buscar producto..."
+            [value]="search()"
+            (input)="updateSearch($event)"
+        />
+
+    </div>
+
+
+    @if (loading()) {
+
+        <div class="page-state">
+
+            Cargando inventario...
+
+        </div>
+
+    } @else {
+
+        <div class="table-card">
+
+            <div class="table-responsive">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Producto
+                            </th>
+
+                            <th>
+                                Stock
+                            </th>
+
+                            <th>
+                                Mínimo
+                            </th>
+
+                            <th>
+                                Estado
+                            </th>
+
+                            <th>
+                                Acción
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        @for (
+                            row
+                            of filteredInventory();
+                            track row.product._id
+                        ) {
+
+                            <tr>
+
+                                <td>
+
+                                    <div
+                                        class="product-info">
+
+                                        <strong>
+
+                                            {{
+                                                row.product.name
+                                            }}
+
+                                        </strong>
+
+                                        <span>
+
+                                            {{
+                                                row.product.code
+                                            }}
+
+                                        </span>
+
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    <strong
+                                        class="stock">
+
+                                        {{
+                                            row.stock
+                                        }}
+
+                                        {{
+                                            row.product.unit
+                                        }}
+
+                                    </strong>
+
+                                </td>
+
+
+                                <td>
+
+                                    {{
+                                        row.minimumStock
+                                    }}
+
+                                    {{
+                                        row.product.unit
+                                    }}
+
+                                </td>
+
+
+                                <td>
+
+                                    <span
+                                        class="stock-status"
+                                        [class.ok]="
+                                            row.status ===
+                                            'OK'
+                                        "
+                                        [class.low]="
+                                            row.status ===
+                                            'LOW'
+                                        "
+                                        [class.out]="
+                                            row.status ===
+                                            'OUT'
+                                        ">
+
+                                        {{
+                                            statusLabel(
+                                                row.status
+                                            )
+                                        }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    @if (
+                                        row.product.active
+                                    ) {
+
+                                        <button
+                                            type="button"
+                                            class="small-action"
+                                            (click)="
+                                                openMovementForm(
+                                                    row.product
+                                                )
+                                            ">
+
+                                            Movimiento
+
+                                        </button>
+
+                                    }
+
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    }
+
+</section>
+
+<!-- historial -->
+
+<section class="movements-section">
+
+    <div class="section-header">
+
+        <div>
+
+            <h2>
+                Historial de movimientos
+            </h2>
+
+            <p>
+                Trazabilidad de entradas
+                y salidas de inventario.
+            </p>
+
+        </div>
+
+
+        <select
+            [value]="movementTypeFilter()"
+            (change)="
+                updateMovementFilter($event)
+            ">
+
+            <option value="">
+                Todos
+            </option>
+
+            <option value="PURCHASE">
+                Compras
+            </option>
+
+            <option value="SALE">
+                Ventas
+            </option>
+
+            <option value="WASTE">
+                Mermas
+            </option>
+
+            <option value="ADJUSTMENT_IN">
+                Ajustes entrada
+            </option>
+
+            <option value="ADJUSTMENT_OUT">
+                Ajustes salida
+            </option>
+
+            <option value="RETURN">
+                Devoluciones
+            </option>
+
+            <option value="PURCHASE_REVERSAL">
+                Reversiones compra
+            </option>
+
+            <option value="SALE_REVERSAL">
+                Reversiones venta
+            </option>
+
+        </select>
+
+    </div>
+
+
+    @if (movementsLoading()) {
+
+        <div class="page-state">
+
+            Cargando movimientos...
+
+        </div>
+
+    } @else {
+
+        <div class="table-card">
+
+            <div class="table-responsive">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Fecha
+                            </th>
+
+                            <th>
+                                Producto
+                            </th>
+
+                            <th>
+                                Movimiento
+                            </th>
+
+                            <th>
+                                Cantidad
+                            </th>
+
+                            <th>
+                                Antes
+                            </th>
+
+                            <th>
+                                Después
+                            </th>
+
+                            <th>
+                                Notas
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        @for (
+                            movement
+                            of movements();
+                            track movement._id
+                        ) {
+
+                            <tr>
+
+                                <td>
+
+                                    {{
+                                        movement.createdAt
+                                            | date:
+                                            'dd/MM/yyyy HH:mm'
+                                    }}
+
+                                </td>
+
+
+                                <td>
+
+                                    {{
+                                        movement.product
+                                            .name
+                                    }}
+
+                                </td>
+
+
+                                <td>
+
+                                    <span
+                                        class="movement-type">
+
+                                        {{
+                                            movementLabel(
+                                                movement.type
+                                            )
+                                        }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <strong
+                                        [class.incoming]="
+                                            isIncoming(
+                                                movement.type
+                                            )
+                                        "
+                                        [class.outgoing]="
+                                            !isIncoming(
+                                                movement.type
+                                            )
+                                        ">
+
+                                        {{
+                                            isIncoming(
+                                                movement.type
+                                            )
+                                                ? '+'
+                                                : '-'
+                                        }}
+
+                                        {{
+                                            movement.quantity
+                                        }}
+
+                                        {{
+                                            movement.unit
+                                        }}
+
+                                    </strong>
+
+                                </td>
+
+
+                                <td>
+
+                                    {{
+                                        movement.stockBefore
+                                    }}
+
+                                </td>
+
+
+                                <td>
+
+                                    {{
+                                        movement.stockAfter
+                                    }}
+
+                                </td>
+
+
+                                <td>
+
+                                    {{
+                                        movement.notes ||
+                                        '—'
+                                    }}
+
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    }
+
+</section>
+
+<!-- modal de movimiento -->
+
+@if (movementFormVisible()) {
+
+    <div class="modal-backdrop">
+
+        <section class="movement-modal">
+
+            <header>
+
+                <div>
+
+                    <span>
+                        INVENTARIO
+                    </span>
+
+                    <h2>
+                        Registrar movimiento
+                    </h2>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    (click)="
+                        closeMovementForm()
+                    ">
+
+                    ×
+
+                </button>
+
+            </header>
+
+
+            <form
+                [formGroup]="movementForm"
+                (ngSubmit)="saveMovement()">
+
+
+                <div class="form-group">
+
+                    <label>
+                        Producto *
+                    </label>
+
+                    <select
+                        formControlName="product">
+
+                        <option value="">
+                            Seleccionar
+                        </option>
+
+
+                        @for (
+                            row
+                            of activeProducts();
+                            track row.product._id
+                        ) {
+
+                            <option
+                                [value]="
+                                    row.product._id
+                                ">
+
+                                {{
+                                    row.product.name
+                                }}
+
+                                ·
+
+                                {{
+                                    row.stock
+                                }}
+
+                                {{
+                                    row.product.unit
+                                }}
+
+                            </option>
+
+                        }
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Tipo de movimiento *
+                    </label>
+
+                    <select
+                        formControlName="type">
+
+                        <option value="WASTE">
+                            Merma / desperdicio
+                        </option>
+
+                        <option value="ADJUSTMENT_IN">
+                            Ajuste de entrada
+                        </option>
+
+                        <option value="ADJUSTMENT_OUT">
+                            Ajuste de salida
+                        </option>
+
+                        <option value="RETURN">
+                            Devolución
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Cantidad *
+                    </label>
+
+                    <input
+                        type="number"
+                        min="0.001"
+                        step="0.001"
+                        formControlName="quantity"
+                    />
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Motivo / notas
+                    </label>
+
+                    <textarea
+                        rows="4"
+                        formControlName="notes"
+                        placeholder="Ej.: pérdida por manipulación..."
+                    ></textarea>
+
+                </div>
+
+
+                <footer>
+
+                    <button
+                        type="button"
+                        class="secondary"
+                        (click)="
+                            closeMovementForm()
+                        ">
+
+                        Cancelar
+
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        class="primary"
+                        [disabled]="saving()">
+
+                        @if (saving()) {
+
+                            Registrando...
+
+                        } @else {
+
+                            Registrar movimiento
+
+                        }
+
+                    </button>
+
+                </footer>
+
+            </form>
+
+        </section>
+
+    </div>
+
+}

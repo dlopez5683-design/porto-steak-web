@@ -1,0 +1,157 @@
+<aside class="sidebar">
+
+    <div class="sidebar-brand">
+
+        <img
+            src="/images/brand/logo-porto-steak.png"
+            alt="Porto Steak"
+        />
+
+
+        <div>
+
+            <strong>
+                PORTO STEAK
+            </strong>
+
+            <span>
+                Administración
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div class="user-box">
+
+        <span>
+            Sesión activa
+        </span>
+
+        <strong>
+
+            {{
+                authService
+                    .currentUser()
+                    ?.name
+            }}
+
+        </strong>
+
+        <small>
+
+            {{
+                authService
+                    .currentUser()
+                    ?.role
+            }}
+
+        </small>
+
+    </div>
+
+
+    <nav class="sidebar-nav">
+
+        <a
+            routerLink="/admin/dashboard"
+            routerLinkActive="active">
+
+            <span>
+                ◫
+            </span>
+
+            Dashboard
+
+        </a>
+
+
+        <a
+            routerLink="/admin/productos"
+            routerLinkActive="active">
+
+            <span>
+                ◇
+            </span>
+
+            Productos
+
+        </a>
+
+
+        <a
+            routerLink="/admin/inventario"
+            routerLinkActive="active">
+
+            <span>
+                ▤
+            </span>
+
+            Inventario
+
+        </a>
+
+
+        <a
+            routerLink="/admin/compras"
+            routerLinkActive="active">
+
+            <span>
+                ↓
+            </span>
+
+            Compras
+
+        </a>
+
+
+        <a
+            routerLink="/admin/ventas"
+            routerLinkActive="active">
+
+            <span>
+                ↑
+            </span>
+
+            Ventas
+
+        </a>
+
+
+        <a
+            routerLink="/admin/promociones"
+            routerLinkActive="active">
+
+            <span>
+                %
+            </span>
+
+            Promociones
+
+        </a>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+        <a
+            routerLink="/">
+
+            ← Ver sitio público
+
+        </a>
+
+
+        <button
+            type="button"
+            (click)="logout()">
+
+            Cerrar sesión
+
+        </button>
+
+    </div>
+
+</aside>

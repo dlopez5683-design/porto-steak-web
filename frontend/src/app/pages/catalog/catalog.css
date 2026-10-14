@@ -1,0 +1,255 @@
+.catalog-hero {
+
+    padding:
+        90px 0 70px;
+
+    background:
+        var(--porto-burgundy);
+
+    color:
+        white;
+}
+
+
+.catalog-hero span {
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .75rem;
+
+    letter-spacing:
+        3px;
+
+    color:
+        var(--porto-cream);
+}
+
+
+.catalog-hero h1 {
+
+    margin:
+        10px 0;
+
+    font-size:
+        clamp(
+            2.7rem,
+            7vw,
+            5rem
+        );
+}
+
+
+.catalog-hero p {
+
+    max-width:
+        650px;
+
+    font-size:
+        1.1rem;
+}
+
+
+.catalog-section {
+
+    padding:
+        80px 0;
+
+    background:
+        var(--porto-cream);
+}
+
+
+.catalog-grid {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(
+            3,
+            minmax(
+                0,
+                1fr
+            )
+        );
+
+    gap:
+        28px;
+}
+
+
+.catalog-card {
+
+    overflow:
+        hidden;
+
+    background:
+        white;
+
+    border-radius:
+        12px;
+
+    box-shadow:
+        0 10px 30px
+        rgba(
+            43,
+            43,
+            43,
+            .08
+        );
+}
+
+
+.catalog-card > img {
+
+    width:
+        100%;
+
+    height:
+        270px;
+
+    object-fit:
+        cover;
+}
+
+
+.catalog-body {
+
+    padding:
+        25px;
+}
+
+
+.catalog-category {
+
+    color:
+        var(--porto-wine);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .7rem;
+
+    font-weight:
+        700;
+
+    letter-spacing:
+        1.5px;
+}
+
+
+.catalog-body h2 {
+
+    margin:
+        7px 0 12px;
+}
+
+
+.catalog-body p {
+
+    min-height:
+        70px;
+
+    color:
+        #666;
+}
+
+
+.catalog-price {
+
+    margin:
+        20px 0;
+
+    color:
+        var(--porto-burgundy);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        1.5rem;
+
+    font-weight:
+        800;
+}
+
+
+.catalog-price small {
+
+    color:
+        #777;
+
+    font-size:
+        .75rem;
+
+    font-weight:
+        500;
+}
+
+
+.catalog-whatsapp {
+
+    display:
+        block;
+
+    padding:
+        12px;
+
+    text-align:
+        center;
+
+    background:
+        var(--porto-sage);
+
+    color:
+        white;
+
+    border-radius:
+        7px;
+
+    font-family:
+        var(--font-title);
+
+    font-weight:
+        700;
+}
+
+
+.catalog-state {
+
+    padding:
+        80px 0;
+
+    text-align:
+        center;
+}
+
+
+@media (
+    max-width: 900px
+) {
+
+    .catalog-grid {
+
+        grid-template-columns:
+            repeat(
+                2,
+                1fr
+            );
+    }
+}
+
+
+@media (
+    max-width: 600px
+) {
+
+    .catalog-grid {
+
+        grid-template-columns:
+            1fr;
+    }
+}

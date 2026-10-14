@@ -1,0 +1,503 @@
+<header class="page-header">
+  <div>
+    <span> ABASTECIMIENTO </span>
+
+    <h1>Compras</h1>
+
+    <p>Registra compras a proveedores y controla el ingreso automático al inventario.</p>
+  </div>
+
+  <button type="button" class="primary-action" (click)="openCreate()">+ Nueva compra</button>
+</header>
+
+@if (successMessage()) {
+  <div class="message success">
+    {{ successMessage() }}
+  </div>
+}
+
+@if (errorMessage()) {
+  <div class="message error">
+    {{ errorMessage() }}
+  </div>
+}
+
+<section class="toolbar">
+  <input
+    type="search"
+    placeholder="Buscar compra, proveedor o factura..."
+    [value]="search()"
+    (input)="updateSearch($event)"
+  />
+
+  <select [value]="statusFilter()" (change)="updateStatusFilter($event)">
+    <option value="">Todos los estados</option>
+
+    <option value="CONFIRMED">Confirmadas</option>
+
+    <option value="CANCELLED">Anuladas</option>
+  </select>
+</section>
+
+@if (loading()) {
+  <div class="page-state">Cargando compras...</div>
+} @else if (filteredPurchases().length === 0) {
+  <div class="page-state">No existen compras registradas.</div>
+} @else {
+  <section class="table-card">
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Compra</th>
+
+            <th>Fecha</th>
+
+            <th>Proveedor</th>
+
+            <th>Factura</th>
+
+            <th>Total</th>
+
+            <th>Pago</th>
+
+            <th>Estado</th>
+
+            <th>Acción</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (purchase of filteredPurchases(); track purchase._id) {
+            <tr>
+              <td>
+                <strong>
+                  {{ purchase.purchaseNumber }}
+                </strong>
+              </td>
+
+              <td>
+                {{ purchase.purchaseDate | date: 'dd/MM/yyyy' }}
+              </td>
+
+              <td>
+                {{ supplierName(purchase) }}
+              </td>
+
+              <td>
+                {{ purchase.invoiceNumber || '—' }}
+              </td>
+
+              <td>
+                <strong class="amount">
+                  {{ purchase.total | currency: 'USD' }}
+                </strong>
+              </td>
+
+              <td>
+                {{ purchase.paymentMethod }}
+
+                <br />
+
+                <small>
+                  {{ purchase.paymentStatus }}
+                </small>
+              </td>
+
+              <td>
+                <span
+                  class="status"
+                  [class.confirmed]="purchase.status === 'CONFIRMED'"
+                  [class.cancelled]="purchase.status === 'CANCELLED'"
+                >
+                  {{ purchase.status === 'CONFIRMED' ? 'Confirmada' : 'Anulada' }}
+                </span>
+              </td>
+
+              <td>
+                @if (purchase.status === 'CONFIRMED') {
+                  <button type="button" class="cancel-action" (click)="cancelPurchase(purchase)">
+                    Anular
+                  </button>
+                } @else {
+                  <span class="cancelled-text"> — </span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}
+@if (formVisible()) {
+  <div class="modal-backdrop">
+    <section class="purchase-modal">
+      <header class="modal-header">
+        <div>
+          <span> COMPRAS </span>
+
+          <h2>Registrar compra</h2>
+        </div>
+
+        <button type="button" (click)="closeForm()">×</button>
+      </header>
+
+      <form [formGroup]="purchaseForm" (ngSubmit)="save()">
+        <div class="general-grid">
+          <div class="form-group">
+            <div class="label-with-action">
+              <label> Proveedor * </label>
+
+              <button type="button" class="inline-action" (click)="openSupplierForm()">
+                + Nuevo proveedor
+              </button>
+            </div>
+
+            <select formControlName="supplier">
+              <option value="">Seleccionar proveedor</option>
+
+              @for (supplier of suppliers(); track supplier._id) {
+                <option [value]="supplier._id">
+                  {{ supplier.businessName || supplier.name }}
+                </option>
+              }
+            </select>
+
+            @if (purchaseForm.controls.supplier.touched && purchaseForm.controls.supplier.invalid) {
+              <small class="field-error"> Debes seleccionar un proveedor. </small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label> Fecha * </label>
+
+            <input type="date" formControlName="purchaseDate" />
+          </div>
+
+          <div class="form-group">
+            <label> Nº factura </label>
+
+            <input type="text" formControlName="invoiceNumber" placeholder="001-001-000001" />
+          </div>
+
+          <div class="form-group">
+            <label> Forma de pago </label>
+
+            <select formControlName="paymentMethod">
+              <option value="CASH">Efectivo</option>
+
+              <option value="TRANSFER">Transferencia</option>
+
+              <option value="CARD">Tarjeta</option>
+
+              <option value="CREDIT">Crédito</option>
+
+              <option value="OTHER">Otro</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label> Estado del pago </label>
+
+            <select formControlName="paymentStatus">
+              <option value="PAID">Pagado</option>
+
+              <option value="PENDING">Pendiente</option>
+
+              <option value="PARTIAL">Parcial</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="items-header">
+          <div>
+            <h3>Productos</h3>
+
+            <p>Agrega los productos incluidos en la compra.</p>
+          </div>
+
+          <button type="button" class="add-item" (click)="addItem()">+ Agregar producto</button>
+        </div>
+
+        <div formArrayName="items" class="items-list">
+          @for (item of items.controls; track $index; let i = $index) {
+            <div class="item-row" [formGroupName]="i">
+              <div class="form-group product-field">
+                <label> Producto </label>
+
+                <select formControlName="product">
+                  <option value="">Seleccionar</option>
+
+                  @for (product of products(); track product._id) {
+                    <option [value]="product._id">
+                      {{ product.name }}
+
+                      ·
+
+                      {{ product.unit }}
+                    </option>
+                  }
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label> Cantidad </label>
+
+                <input type="number" min="0.001" step="0.001" formControlName="quantity" />
+              </div>
+
+              <div class="form-group">
+                <label> Costo unitario </label>
+
+                <input type="number" min="0" step="0.01" formControlName="unitCost" />
+              </div>
+
+              <div class="item-subtotal">
+                <span> Subtotal </span>
+
+                <strong>
+                  {{ itemSubtotal(i) | currency: 'USD' }}
+                </strong>
+              </div>
+
+              <button
+                type="button"
+                class="remove-item"
+                [disabled]="items.length <= 1"
+                (click)="removeItem(i)"
+              >
+                ×
+              </button>
+            </div>
+          }
+        </div>
+
+        <div class="purchase-bottom">
+          <div class="notes-area">
+            <label> Observaciones </label>
+
+            <textarea
+              rows="4"
+              formControlName="notes"
+              placeholder="Observaciones sobre la compra..."
+            ></textarea>
+          </div>
+
+          <div class="totals">
+            <div>
+              <span> Subtotal </span>
+
+              <strong>
+                {{ subtotal() | currency: 'USD' }}
+              </strong>
+            </div>
+
+            <div>
+              <label> Impuestos </label>
+
+              <input type="number" min="0" step="0.01" formControlName="taxes" />
+            </div>
+
+            <div>
+              <label> Descuento </label>
+
+              <input type="number" min="0" step="0.01" formControlName="discount" />
+            </div>
+
+            <div class="total-final">
+              <span> TOTAL </span>
+
+              <strong>
+                {{ total() | currency: 'USD' }}
+              </strong>
+            </div>
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="secondary" (click)="closeForm()">Cancelar</button>
+
+          <button type="submit" class="primary" [disabled]="saving()">
+            @if (saving()) {
+              Registrando...
+            } @else {
+              Registrar compra
+            }
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}
+
+@if (supplierFormVisible()) {
+
+    <div class="supplier-modal-backdrop">
+
+        <section class="supplier-modal">
+
+            <header class="supplier-modal-header">
+
+                <div>
+
+                    <span>
+                        PROVEEDORES
+                    </span>
+
+                    <h2>
+                        Nuevo proveedor
+                    </h2>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    (click)="closeSupplierForm()">
+
+                    ×
+
+                </button>
+
+            </header>
+
+
+            <form
+                [formGroup]="supplierForm"
+                (ngSubmit)="saveSupplier()">
+
+
+                <div class="supplier-form-grid">
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Nombre / contacto *
+                        </label>
+
+                        <input
+                            type="text"
+                            formControlName="name"
+                            placeholder="Juan Pérez"
+                        />
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Empresa / razón social
+                        </label>
+
+                        <input
+                            type="text"
+                            formControlName="businessName"
+                            placeholder="Distribuidora Manabí S.A."
+                        />
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            RUC / identificación
+                        </label>
+
+                        <input
+                            type="text"
+                            formControlName="identification"
+                            placeholder="1300000000001"
+                        />
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Teléfono
+                        </label>
+
+                        <input
+                            type="tel"
+                            formControlName="phone"
+                            placeholder="0999999999"
+                        />
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Correo
+                        </label>
+
+                        <input
+                            type="email"
+                            formControlName="email"
+                            placeholder="proveedor@correo.com"
+                        />
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Dirección
+                        </label>
+
+                        <input
+                            type="text"
+                            formControlName="address"
+                            placeholder="Portoviejo, Manabí"
+                        />
+
+                    </div>
+
+                </div>
+
+
+                <footer class="supplier-modal-footer">
+
+                    <button
+                        type="button"
+                        class="secondary"
+                        (click)="closeSupplierForm()">
+
+                        Cancelar
+
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        class="primary"
+                        [disabled]="savingSupplier()">
+
+                        @if (savingSupplier()) {
+
+                            Guardando...
+
+                        } @else {
+
+                            Guardar proveedor
+
+                        }
+
+                    </button>
+
+                </footer>
+
+            </form>
+
+        </section>
+
+    </div>
+
+}
