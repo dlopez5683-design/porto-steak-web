@@ -16,6 +16,8 @@ import { Dashboard } from './pages/admin/dashboard/dashboard';
 
 import { Products } from './pages/admin/products/products';
 
+import { Categories } from './pages/admin/categories/categories';
+
 import { Inventory } from './pages/admin/inventory/inventory';
 
 import { Purchases } from './pages/admin/purchases/purchases';
@@ -81,6 +83,12 @@ export const routes: Routes = [
         path: 'productos',
 
         component: Products,
+      },
+
+      {
+        path: 'categorias',
+
+        component: Categories,
       },
 
       {
