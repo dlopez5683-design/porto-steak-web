@@ -831,3 +831,342 @@ td {
     color:
         #5D6B50;
 }
+
+/*
+============================================================
+CREACIÓN RÁPIDA DE CATEGORÍA
+============================================================
+*/
+
+.category-field-header {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    gap:
+        10px;
+
+    margin-bottom:
+        6px;
+}
+
+
+.category-field-header label {
+
+    margin-bottom:
+        0;
+}
+
+
+.quick-category-button {
+
+    padding:
+        0;
+
+    border:
+        none;
+
+    background:
+        transparent;
+
+    color:
+        var(--porto-wine);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .68rem;
+
+    font-weight:
+        700;
+
+    cursor:
+        pointer;
+}
+
+
+.quick-category-button:hover {
+
+    text-decoration:
+        underline;
+}
+
+
+/*
+============================================================
+SEGUNDO MODAL
+============================================================
+*/
+
+.quick-category-backdrop {
+
+    position:
+        fixed;
+
+    inset:
+        0;
+
+    z-index:
+        3000;
+
+    padding:
+        20px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    background:
+        rgba(
+            20,
+            20,
+            20,
+            .72
+        );
+}
+
+
+.quick-category-modal {
+
+    width:
+        min(
+            540px,
+            100%
+        );
+
+    max-height:
+        calc(
+            100vh - 40px
+        );
+
+    overflow-y:
+        auto;
+
+    background:
+        white;
+
+    border-radius:
+        14px;
+
+    box-shadow:
+        0 25px 70px
+        rgba(
+            0,
+            0,
+            0,
+            .30
+        );
+}
+
+
+.quick-category-header {
+
+    padding:
+        22px 25px;
+
+    display:
+        flex;
+
+    align-items:
+        start;
+
+    justify-content:
+        space-between;
+
+    border-bottom:
+        1px solid #EEE;
+}
+
+
+.quick-category-header span {
+
+    color:
+        var(--porto-wine);
+
+    font-family:
+        var(--font-title);
+
+    font-size:
+        .65rem;
+
+    font-weight:
+        700;
+
+    letter-spacing:
+        1.5px;
+}
+
+
+.quick-category-header h2 {
+
+    margin:
+        4px 0 0;
+
+    color:
+        var(--porto-charcoal);
+}
+
+
+.quick-category-close {
+
+    padding:
+        0;
+
+    border:
+        none;
+
+    background:
+        transparent;
+
+    font-size:
+        1.7rem;
+
+    line-height:
+        1;
+
+    cursor:
+        pointer;
+}
+
+
+.quick-category-modal form {
+
+    padding:
+        25px;
+}
+
+
+.quick-category-body {
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    gap:
+        18px;
+}
+
+
+.quick-category-body textarea {
+
+    resize:
+        vertical;
+}
+
+
+.quick-category-footer {
+
+    margin-top:
+        25px;
+
+    padding-top:
+        20px;
+
+    border-top:
+        1px solid #EEE;
+
+    display:
+        flex;
+
+    justify-content:
+        flex-end;
+
+    gap:
+        10px;
+}
+
+
+.quick-category-error {
+
+    margin:
+        18px 25px 0;
+
+    padding:
+        11px 13px;
+
+    border-radius:
+        7px;
+
+    background:
+        rgba(
+            122,
+            31,
+            31,
+            .09
+        );
+
+    color:
+        var(--porto-wine);
+
+    font-size:
+        .8rem;
+}
+
+
+.field-error {
+
+    margin-top:
+        5px;
+
+    color:
+        var(--porto-wine);
+
+    font-size:
+        .7rem;
+}
+
+
+@media (
+    max-width: 700px
+) {
+
+    .category-field-header {
+
+        align-items:
+            flex-start;
+    }
+
+
+    .quick-category-backdrop {
+
+        padding:
+            10px;
+    }
+
+
+    .quick-category-modal {
+
+        max-height:
+            calc(
+                100vh - 20px
+            );
+    }
+
+
+    .quick-category-footer {
+
+        flex-direction:
+            column-reverse;
+    }
+
+
+    .quick-category-footer button {
+
+        width:
+            100%;
+    }
+}

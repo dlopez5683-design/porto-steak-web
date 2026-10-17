@@ -1,0 +1,486 @@
+<header class="page-header">
+
+    <div>
+
+        <span>
+            CATÁLOGO
+        </span>
+
+
+        <h1>
+            Categorías
+        </h1>
+
+
+        <p>
+            Organiza y administra las categorías
+            de productos de Porto Steak.
+        </p>
+
+    </div>
+
+
+    <button
+        type="button"
+        class="primary-action"
+        (click)="openCreate()">
+
+        + Nueva categoría
+
+    </button>
+
+</header>
+
+
+@if (
+    successMessage()
+) {
+
+    <div class="message success">
+
+        {{ successMessage() }}
+
+    </div>
+
+}
+
+
+@if (
+    errorMessage()
+) {
+
+    <div class="message error">
+
+        {{ errorMessage() }}
+
+    </div>
+
+}
+
+
+<section class="summary-grid">
+
+
+    <article class="summary-card">
+
+        <span>
+            TOTAL
+        </span>
+
+
+        <strong>
+            {{ categories().length }}
+        </strong>
+
+
+        <small>
+            Categorías registradas
+        </small>
+
+    </article>
+
+
+    <article class="summary-card">
+
+        <span>
+            ACTIVAS
+        </span>
+
+
+        <strong class="active-number">
+            {{ activeCount() }}
+        </strong>
+
+
+        <small>
+            Disponibles para productos
+        </small>
+
+    </article>
+
+
+    <article class="summary-card">
+
+        <span>
+            INACTIVAS
+        </span>
+
+
+        <strong class="inactive-number">
+            {{ inactiveCount() }}
+        </strong>
+
+
+        <small>
+            Fuera de uso
+        </small>
+
+    </article>
+
+</section>
+
+
+<section class="toolbar">
+
+    <div class="search-box">
+
+        <input
+            type="search"
+            placeholder="Buscar categoría..."
+            [value]="search()"
+            (input)="updateSearch($event)"
+        />
+
+    </div>
+
+
+    <div class="category-count">
+
+        {{ filteredCategories().length }}
+
+        categorías
+
+    </div>
+
+</section>
+
+
+@if (
+    loading()
+) {
+
+    <div class="page-state">
+
+        Cargando categorías...
+
+    </div>
+
+} @else if (
+    filteredCategories().length === 0
+) {
+
+    <div class="page-state">
+
+        No se encontraron categorías.
+
+    </div>
+
+} @else {
+
+    <section class="table-card">
+
+        <div class="table-responsive">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Categoría
+                        </th>
+
+                        <th>
+                            Descripción
+                        </th>
+
+                        <th>
+                            Estado
+                        </th>
+
+                        <th>
+                            Acciones
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @for (
+                        category
+                        of filteredCategories();
+                        track category._id
+                    ) {
+
+                        <tr>
+
+                            <td>
+
+                                <strong class="category-name">
+
+                                    {{ category.name }}
+
+                                </strong>
+
+                            </td>
+
+
+                            <td class="description-cell">
+
+                                {{
+                                    category.description ||
+                                    'Sin descripción'
+                                }}
+
+                            </td>
+
+
+                            <td>
+
+                                <span
+                                    class="status"
+                                    [class.active]="
+                                        category.active
+                                    "
+                                    [class.inactive]="
+                                        !category.active
+                                    ">
+
+                                    {{
+                                        category.active
+                                            ? 'Activa'
+                                            : 'Inactiva'
+                                    }}
+
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                <div class="actions">
+
+
+                                    <button
+                                        type="button"
+                                        class="edit"
+                                        (click)="
+                                            openEdit(
+                                                category
+                                            )
+                                        ">
+
+                                        Editar
+
+                                    </button>
+
+
+                                    @if (
+                                        category.active
+                                    ) {
+
+                                        <button
+                                            type="button"
+                                            class="deactivate"
+                                            (click)="
+                                                deactivate(
+                                                    category
+                                                )
+                                            ">
+
+                                            Desactivar
+
+                                        </button>
+
+                                    } @else {
+
+                                        <button
+                                            type="button"
+                                            class="activate"
+                                            (click)="
+                                                activate(
+                                                    category
+                                                )
+                                            ">
+
+                                            Reactivar
+
+                                        </button>
+
+                                    }
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+}
+
+
+@if (
+    formVisible()
+) {
+
+    <div
+        class="modal-backdrop"
+        (click)="closeForm()">
+
+
+        <section
+            class="category-modal"
+            (click)="
+                $event.stopPropagation()
+            ">
+
+
+            <header class="modal-header">
+
+                <div>
+
+                    <span>
+                        CATEGORÍAS
+                    </span>
+
+
+                    <h2>
+
+                        {{
+                            editingCategory()
+                                ? 'Editar categoría'
+                                : 'Nueva categoría'
+                        }}
+
+                    </h2>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="close-button"
+                    (click)="closeForm()">
+
+                    ×
+
+                </button>
+
+            </header>
+
+
+            <form
+                [formGroup]="categoryForm"
+                (ngSubmit)="save()">
+
+
+                <div class="form-body">
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Nombre *
+                        </label>
+
+
+                        <input
+                            type="text"
+                            maxlength="100"
+                            formControlName="name"
+                            placeholder="Ej. Cerdo"
+                        />
+
+
+                        @if (
+                            categoryForm.controls.name.touched &&
+                            categoryForm.controls.name.invalid
+                        ) {
+
+                            <small class="field-error">
+
+                                Ingresa un nombre de
+                                2 a 100 caracteres.
+
+                            </small>
+
+                        }
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Descripción
+                        </label>
+
+
+                        <textarea
+                            rows="4"
+                            maxlength="500"
+                            formControlName="description"
+                            placeholder="Ej. Cortes y productos derivados de cerdo..."
+                        ></textarea>
+
+
+                        <small class="character-info">
+
+                            Máximo 500 caracteres
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <footer class="modal-footer">
+
+
+                    <button
+                        type="button"
+                        class="secondary-button"
+                        (click)="closeForm()">
+
+                        Cancelar
+
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        class="save-button"
+                        [disabled]="saving()">
+
+                        @if (
+                            saving()
+                        ) {
+
+                            Guardando...
+
+                        } @else {
+
+                            {{
+                                editingCategory()
+                                    ? 'Guardar cambios'
+                                    : 'Crear categoría'
+                            }}
+
+                        }
+
+                    </button>
+
+                </footer>
+
+            </form>
+
+        </section>
+
+    </div>
+
+}

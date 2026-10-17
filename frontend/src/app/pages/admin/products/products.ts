@@ -24,7 +24,8 @@ import {
 } from '../../../core/services/category';
 
 import {
-    AdminCategory
+    AdminCategory,
+    CategoryPayload
 } from '../../../core/models/category.model';
 
 import {
@@ -82,6 +83,17 @@ export class Products
 
     readonly formVisible =
         signal(false);
+
+    readonly categoryFormVisible =
+        signal(false);
+
+
+    readonly categorySaving =
+        signal(false);
+
+
+    readonly categoryError =
+        signal('');
 
 
     readonly editingProduct =
@@ -191,6 +203,26 @@ export class Products
                 true
             ]
         });
+    
+    readonly quickCategoryForm =
+    this.fb.group({
+
+        name: [
+            '',
+            [
+                Validators.required,
+                Validators.minLength(2),
+                Validators.maxLength(100)
+            ]
+        ],
+
+        description: [
+            '',
+            [
+                Validators.maxLength(500)
+            ]
+        ]
+    });
 
 
     constructor(
@@ -400,6 +432,227 @@ export class Products
             null
         );
     }
+
+    /*
+============================================================
+ABRIR CREACIÓN RÁPIDA DE CATEGORÍA
+============================================================
+*/
+
+openQuickCategory():
+    void {
+
+    this.categoryError.set(
+        ''
+    );
+
+
+    this.quickCategoryForm.reset({
+
+        name:
+            '',
+
+        description:
+            ''
+    });
+
+
+    this.categoryFormVisible.set(
+        true
+    );
+}
+
+
+/*
+============================================================
+CERRAR CREACIÓN RÁPIDA
+============================================================
+*/
+
+closeQuickCategory():
+    void {
+
+    this.categoryFormVisible.set(
+        false
+    );
+
+
+    this.categoryError.set(
+        ''
+    );
+}
+
+
+/*
+============================================================
+CREAR CATEGORÍA DESDE PRODUCTOS
+============================================================
+*/
+
+saveQuickCategory():
+    void {
+
+    this.categoryError.set(
+        ''
+    );
+
+
+    if (
+        this.quickCategoryForm.invalid
+    ) {
+
+        this.quickCategoryForm
+            .markAllAsTouched();
+
+        return;
+    }
+
+
+    const value =
+        this.quickCategoryForm
+            .getRawValue();
+
+
+    const payload:
+        CategoryPayload = {
+
+        name:
+            (
+                value.name ??
+                ''
+            )
+                .trim(),
+
+        description:
+            (
+                value.description ??
+                ''
+            )
+                .trim()
+    };
+
+
+    if (
+        !payload.name
+    ) {
+
+        this.categoryError.set(
+            'El nombre de la categoría es obligatorio.'
+        );
+
+        return;
+    }
+
+
+    this.categorySaving.set(
+        true
+    );
+
+
+    this.categoryService
+        .createCategory(
+            payload
+        )
+        .subscribe({
+
+            next:
+                response => {
+
+                    this.categorySaving.set(
+                        false
+                    );
+
+
+                    const created =
+                        response.category;
+
+
+                    /*
+                    Agregar inmediatamente la nueva
+                    categoría al selector.
+                    */
+
+                    this.categories.update(
+                        current => {
+
+                            const updated =
+                                [
+                                    ...current.filter(
+                                        category =>
+                                            category._id !==
+                                            created._id
+                                    ),
+
+                                    created
+                                ];
+
+
+                            return updated
+                                .filter(
+                                    category =>
+                                        category.active
+                                )
+                                .sort(
+                                    (
+                                        first,
+                                        second
+                                    ) =>
+                                        first.name
+                                            .localeCompare(
+                                                second.name,
+                                                'es'
+                                            )
+                                );
+                        }
+                    );
+
+
+                    /*
+                    Seleccionarla automáticamente
+                    en el producto.
+                    */
+
+                    this.productForm
+                        .controls
+                        .category
+                        .setValue(
+                            created._id
+                        );
+
+
+                    this.successMessage.set(
+                        `Categoría "${created.name}" creada correctamente.`
+                    );
+
+
+                    this.closeQuickCategory();
+                },
+
+
+            error:
+                error => {
+
+                    console.error(
+                        'Error creando categoría:',
+                        error
+                    );
+
+
+                    this.categorySaving.set(
+                        false
+                    );
+
+
+                    this.categoryError.set(
+
+                        error.error
+                            ?.message ||
+
+                        'No fue posible crear la categoría.'
+                    );
+                }
+        });
+}
 
 
     save():

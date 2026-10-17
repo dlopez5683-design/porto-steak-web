@@ -181,18 +181,52 @@
           </div>
 
           <div class="form-group">
-            <label> Categoría * </label>
 
-            <select formControlName="category">
-              <option value="">Seleccionar</option>
+    <div class="category-field-header">
 
-              @for (category of categories(); track category._id) {
-                <option [value]="category._id">
-                  {{ category.name }}
-                </option>
-              }
-            </select>
-          </div>
+        <label>
+            Categoría *
+        </label>
+
+
+        <button
+            type="button"
+            class="quick-category-button"
+            (click)="openQuickCategory()">
+
+            + Nueva categoría
+
+        </button>
+
+    </div>
+
+
+    <select
+        formControlName="category">
+
+        <option value="">
+            Seleccionar
+        </option>
+
+
+        @for (
+            category
+            of categories();
+            track category._id
+        ) {
+
+            <option
+                [value]="category._id">
+
+                {{ category.name }}
+
+            </option>
+
+        }
+
+    </select>
+
+</div>
 
           <div class="form-group">
             <label> Unidad * </label>
@@ -249,4 +283,157 @@
       </form>
     </section>
   </div>
+}
+@if (
+    categoryFormVisible()
+) {
+
+    <div
+        class="quick-category-backdrop">
+
+
+        <section
+            class="quick-category-modal">
+
+
+            <header class="quick-category-header">
+
+                <div>
+
+                    <span>
+                        CATEGORÍAS
+                    </span>
+
+
+                    <h2>
+                        Nueva categoría
+                    </h2>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="quick-category-close"
+                    (click)="closeQuickCategory()">
+
+                    ×
+
+                </button>
+
+            </header>
+
+
+            @if (
+                categoryError()
+            ) {
+
+                <div class="quick-category-error">
+
+                    {{ categoryError() }}
+
+                </div>
+
+            }
+
+
+            <form
+                [formGroup]="quickCategoryForm"
+                (ngSubmit)="saveQuickCategory()">
+
+
+                <div class="quick-category-body">
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Nombre *
+                        </label>
+
+
+                        <input
+                            type="text"
+                            maxlength="100"
+                            formControlName="name"
+                            placeholder="Ej. Pollo"
+                        />
+
+
+                        @if (
+                            quickCategoryForm.controls.name.touched &&
+                            quickCategoryForm.controls.name.invalid
+                        ) {
+
+                            <small class="field-error">
+
+                                Ingresa un nombre de
+                                2 a 100 caracteres.
+
+                            </small>
+
+                        }
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Descripción
+                        </label>
+
+
+                        <textarea
+                            rows="3"
+                            maxlength="500"
+                            formControlName="description"
+                            placeholder="Ej. Cortes y productos de pollo..."
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <footer class="quick-category-footer">
+
+
+                    <button
+                        type="button"
+                        class="secondary-button"
+                        (click)="closeQuickCategory()">
+
+                        Cancelar
+
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        class="save-button"
+                        [disabled]="categorySaving()">
+
+                        @if (
+                            categorySaving()
+                        ) {
+
+                            Guardando...
+
+                        } @else {
+
+                            Crear categoría
+
+                        }
+
+                    </button>
+
+                </footer>
+
+            </form>
+
+        </section>
+
+    </div>
+
 }
